@@ -1,0 +1,94 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import '../../../commun/core/config.dart';
+import '../../../commun/core/i18n.dart';
+import '../controleur/controleur_priere.dart';
+import '../core/hote_priere.dart';
+import '../core/pilote_cap.dart';
+import 'ecran_priere.dart';
+
+/// Le module Prière prêt à brancher : il crée le contrôleur, va chercher la position et affiche l'écran. L'hôte n'a qu'à fournir
+/// ce qui lui appartient : les textes, la position (ou rien), les réglages, les prières déjà cochées et leur enregistrement.
+///
+/// Tant que la position n'est pas connue, ou si elle est refusée, le calcul se fait pour [lieuParDefaut] et l'écran le dit.
+/// [cap] est le flux de la boussole (voir `creerPiloteCapSensorsPlus`) ; sans lui, la boussole reste fixe.
+class ModulePriere extends StatefulWidget {
+  const ModulePriere({
+    super.key,
+    required this.t,
+    required this.lieuParDefaut,
+    this.reglages = const ReglagesPriere(),
+    this.faites = const <String>{},
+    this.surCocher,
+    this.fournisseurPosition,
+    this.cap,
+    this.integre = false,
+  });
+
+  final Textes t;
+  final LieuPriere lieuParDefaut;
+  final ReglagesPriere reglages;
+
+  /// Prières déjà cochées aujourd'hui.
+  final Set<String> faites;
+
+  /// Appelé à chaque case cochée ou décochée : l'hôte enregistre.
+  final void Function(String cle, bool faite)? surCocher;
+
+  /// Source de la position (par exemple `fluxPositionGeolocator`). Sans elle, le lieu par défaut est utilisé.
+  final FournisseurPosition? fournisseurPosition;
+  final Stream<LectureCap>? cap;
+  final bool integre;
+
+  @override
+  State<ModulePriere> createState() => _EtatModulePriere();
+}
+
+class _EtatModulePriere extends State<ModulePriere> {
+  late final ControleurPriere _controleur;
+  StreamSubscription<ResultatPosition>? _position;
+  bool _positionParDefaut = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controleur = ControleurPriere(
+      PriereHote(lieu: widget.lieuParDefaut, reglages: widget.reglages, faites: widget.faites, surCocher: widget.surCocher),
+    );
+    final fournisseur = widget.fournisseurPosition;
+    if (fournisseur != null) {
+      _position = fournisseur(precis: false).listen(_surPosition, onError: (Object _) {});
+    }
+  }
+
+  void _surPosition(ResultatPosition r) {
+    final p = r.position;
+    if (p == null || !mounted) return;
+    final lieu = LieuPriere(latitude: p.coord.lat, longitude: p.coord.lon);
+    if (!lieu.estValide) return;
+    _controleur.mettreAJour(
+      PriereHote(lieu: lieu, reglages: widget.reglages, faites: _controleur.faites, surCocher: widget.surCocher),
+    );
+    setState(() => _positionParDefaut = false);
+  }
+
+  @override
+  void dispose() {
+    _position?.cancel();
+    _controleur.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return EcranPriere(
+      controleur: _controleur,
+      t: widget.t,
+      cap: widget.cap,
+      integre: widget.integre,
+      positionParDefaut: _positionParDefaut,
+    );
+  }
+}

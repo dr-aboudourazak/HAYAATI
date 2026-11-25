@@ -39,6 +39,10 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
   Object? _etatCoran;
   Object? _erreur;
 
+  /// Préférences de l'écran Prière (alarmes par prière, présentation liste ou rosace), enregistrées dans priere_prefs.json.
+  /// Le suivi des prières (cochées ou non) appartient à Mouhasabah : l'écran Prière ne l'écrit pas.
+  Map<String, dynamic> _prefsPriere = <String, dynamic>{};
+
   /// Apparence choisie (arrière-plan et couleur principale), enregistrée dans apparence.json.
   final ValueNotifier<ui.ApparenceHayaati> _apparence = ValueNotifier<ui.ApparenceHayaati>(ui.ApparenceHayaati.defaut);
 
@@ -204,6 +208,7 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
       ecranInitial: ecranInitial,
       textes: _textes('al_ansar'),
       apparence: _apparence.value,
+      fournisseurPosition: ansar.fluxPositionGeolocator,
       // Adresse fictive : aucun site de partage n'existe encore. Sans baseLien, le bouton Partager n'est pas proposé.
       baseLien: 'https://exemple.org/a/',
       surPartager: (texte) => SharePlus.instance.share(ShareParams(text: texte)),
@@ -249,6 +254,62 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
           config: _configAlAnsar(ecranInitial: ecranInitial, ficheInitiale: ficheInitiale, surProfondeur: surProfondeur),
           navigatorKey: cle,
         ),
+      ),
+    ));
+  }
+
+  Future<File> _fichierPriere() async {
+    final dossier = await getApplicationDocumentsDirectory();
+    return File('${dossier.path}${Platform.pathSeparator}priere_prefs.json');
+  }
+
+  Future<void> _chargerPrefsPriere() async {
+    _prefsPriere = <String, dynamic>{};
+    try {
+      final f = await _fichierPriere();
+      if (!await f.exists()) return;
+      final j = jsonDecode(await f.readAsString());
+      if (j is Map<String, dynamic>) _prefsPriere = j;
+    } catch (_) {
+      // Fichier illisible : réglages par défaut.
+    }
+  }
+
+  Future<void> _enregistrerPrefsPriere() async {
+    try {
+      final f = await _fichierPriere();
+      await f.writeAsString(jsonEncode(_prefsPriere));
+    } catch (_) {
+      // L'exemple continue même si l'enregistrement est impossible.
+    }
+  }
+
+  /// Écran Prière et Qibla. Position : celle de l'appareil si elle est accordée, sinon Dapaong (l'écran le signale). La boussole
+  /// fusionne l'accéléromètre, le magnétomètre et le gyroscope ; les capteurs ne tournent que pendant que l'écran est ouvert. Les
+  /// alarmes d'adhan sont programmées par le service natif (paquet alarm) et reprogrammées à chaque changement.
+  Future<void> _ouvrirPriere(BuildContext contexte) async {
+    final nav = Navigator.of(contexte);
+    await _chargerPrefsPriere();
+    if (!mounted) return;
+    final langue = _langue;
+    nav.push(MaterialPageRoute<void>(
+      builder: (_) => ansar.ModulePriere(
+        t: ansar.Textes(langue),
+        lieuParDefaut: const ansar.LieuPriere(latitude: 10.86, longitude: 0.20, nom: 'Dapaong', decalageUtc: 0),
+        alarmes: ansar.ReglagesAlarmes.depuisJson(_prefsPriere['alarmes']),
+        surAlarmes: (alarmes) {
+          _prefsPriere['alarmes'] = alarmes.toJson();
+          _enregistrerPrefsPriere();
+        },
+        styleInitial: ansar.StyleEcranPriere.depuisNom(_prefsPriere['style'] as String?),
+        surStyle: (style) {
+          _prefsPriere['style'] = style.nomStocke;
+          _enregistrerPrefsPriere();
+        },
+        moteurAlarme: ansar.MoteurAlarmeAdhan(texteBoutonArret: () => ansar.Textes(langue)('alarme_stop_bouton')),
+        fournisseurPosition: ansar.fluxPositionGeolocator,
+        cap: ansar.creerPiloteCapSensorsPlus().flux,
+        surAlignement: ansar.vibrerAlignement,
       ),
     ));
   }
@@ -322,6 +383,7 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
                     _Tuile(icone: Icons.explore, titre: 'Al Ansâr', onTap: () => _ouvrirAlAnsar(contexte)),
                     _Tuile(icone: Icons.school, titre: 'Madrassa (ouvert directement)', onTap: () => _ouvrirAlAnsar(contexte, ecranInitial: 'madrassa')),
                     _Tuile(icone: Icons.menu_book, titre: 'Le Coran', onTap: () => _ouvrirCoran(contexte)),
+                    _Tuile(icone: Icons.schedule, titre: 'Prière et Qibla', onTap: () => _ouvrirPriere(contexte)),
                     _Tuile(icone: Icons.link, titre: 'Ouvrir une publication par lien', onTap: () => _collerLien(contexte)),
                     const Padding(
                       padding: EdgeInsets.only(top: 16),

@@ -960,6 +960,390 @@
    "en": "{n} draft listing(s) hidden: demo mode is off.",
    "ar": "{n} بطاقة مسودة مخفية: وضع العرض التجريبي متوقف.",
    "ha": "An ɓoye shafuka {n} na gwaji: yanayin gwaji a kashe yake."
+  },
+  "evt_ramadan": {
+   "fr": "🌙 MOIS DE RAMADAN : Mois du jeûne obligatoire. Multipliez les veillées (Tarawih).",
+   "en": "🌙 MONTH OF RAMADAN: Month of obligatory fasting. Increase your night vigils (Tarawih).",
+   "ar": "🌙 شهر رمضان: شهر الصيام المفروض. أكثر من قيام الليل (التراويح).",
+   "ha": "🌙 WATAN RAMADAN : Watan azumi na wajibi. Ku ƙara sallolin daren (Tarawih)."
+  },
+  "evt_aid_fitr": {
+   "fr": "✨ AÏD AL-FITR : Fête de rupture du jeûne. N'oubliez pas de vous acquitter de Zakat Al-Fitr.",
+   "en": "✨ EID AL-FITR: Feast celebrating the end of the fast. Don't forget to pay Zakat Al-Fitr.",
+   "ar": "✨ عيد الفطر: عيد إفطار صيام رمضان. لا تنسَ إخراج زكاة الفطر.",
+   "ha": "✨ AÏD AL-FITR : Bikin ƙarshen azumi. Kar ku manta da biyan Zakat Al-Fitr."
+  },
+  "evt_aid_adha": {
+   "fr": "🐑 AÏD AL-ADHA (TABASKI) : Fête du sacrifice. Jour de partage et de fraternité.",
+   "en": "🐑 EID AL-ADHA (TABASKI): Feast of sacrifice. A day of sharing and brotherhood.",
+   "ar": "🐑 عيد الأضحى: عيد الأضحية. يوم المشاركة والأخوة.",
+   "ha": "🐑 AÏD AL-ADHA (TABASKI) : Bikin hadaya. Ranar raba da 'yan'uwa."
+  },
+  "evt_achoura": {
+   "fr": "📌 JOUR D'ACHOURA (10 Muharram) : Jeûne fortement recommandé (expiation des péchés passés).",
+   "en": "📌 DAY OF ASHURA (10 Muharram): Fasting is strongly recommended (expiation of past sins).",
+   "ar": "📌 يوم عاشوراء (10 محرم): صيام مستحب بقوة (تكفير الذنوب السابقة).",
+   "ha": "📌 RANAR ASHURA (10 Muharram) : Azumi mai ƙarfi (share zunuban da suka wuce)."
+  },
+  "evt_arafa": {
+   "fr": "🕋 JOUR D'ARAFA (9 Dhu al-Hijjah) : Le jour le plus important du Pèlerinage. Jeûne recommandé.",
+   "en": "🕋 DAY OF ARAFAH (9 Dhu al-Hijjah): The most important day of the Pilgrimage. Fasting recommended.",
+   "ar": "🕋 يوم عرفة (9 ذو الحجة): أهم أيام الحج. صيام مستحب.",
+   "ha": "🕋 RANAR ARAFA (9 Dhu al-Hijjah) : Mafi muhimmancin ranar Ziyara. Azumi yana da kyau."
+  },
+  "evt_fin_ramadan": {
+   "fr": "🌙 PÉRIODE FIN RAMADAN : Préparez l'acquittement obligatoire de la Zakat Al-Fitr pour chaque membre.",
+   "en": "🌙 END OF RAMADAN PERIOD: Prepare the mandatory payment of Zakat Al-Fitr for each member.",
+   "ar": "🌙 فترة نهاية رمضان: استعد لأداء زكاة الفطر الواجبة عن كل فرد.",
+   "ha": "🌙 ƘARShen RAMADAN : Ku shirya biyan Zakat Al-Fitr ga kowane memba."
+  },
+  "evt_jours_blancs": {
+   "fr": "⚪ ALERTE JEÛNE : Nous sommes dans la période des Jours Blancs (13e, 14e, 15e du mois hégirien).",
+   "en": "⚪ FASTING ALERT: We are in the period of the White Days (13th, 14th, 15th of the Hijri month).",
+   "ar": "⚪ تنبيه الصيام: نحن في فترة الأيام البيض (13، 14، 15 من الشهر الهجري).",
+   "ha": "⚪ LAƙABI AZUMI : Muna cikin lokacin Kwanakin Fari (13, 14, 15 na watan hijira)."
+  },
+  "evt_dhu_hijjah": {
+   "fr": "🌟 10 PREMIERS JOURS DE DHU AL-HIJJAH (Le Jour {jour}) : Multipliez le Tasbih et le Takbir.",
+   "en": "🌟 FIRST 10 DAYS OF DHU AL-HIJJAH (Day {jour}): Increase your Tasbih and Takbir.",
+   "ar": "🌟 أول 10 أيام من ذو الحجة (اليوم {jour}): أكثر من التسبيح والتكبير.",
+   "ha": "🌟 FARKON KWANA 10 NA DHU AL-HIJJAH (Rana {jour}) : Ku ƙara Tasbih da Takbir."
+  },
+  "evt_nouvel_an_hegirien": {
+   "fr": "🌙 NOUVEL AN HÉGIRIEN (1er Muharram) : Début de l'année lunaire. Muharram est l'un des quatre mois sacrés ; y jeûner est recommandé (hadith rapporté par Muslim).",
+   "en": "🌙 HIJRI NEW YEAR (1 Muharram): Start of the lunar year. Muharram is one of the four sacred months; fasting in it is recommended (hadith reported by Muslim).",
+   "ar": "🌙 رأس السنة الهجرية (1 محرم): بداية العام القمري. محرم من الأشهر الحرم، ويُستحب الصيام فيه (رواه مسلم).",
+   "ha": "🌙 SABUWAR SHEKARAR HIJRA (1 Muharram) : Farkon shekarar wata. Muharram yana cikin watanni huɗu masu tsarki ; azumi a cikinsa abin so ne (hadisin Muslim)."
+  },
+  "evt_tasua": {
+   "fr": "📌 9 MUHARRAM (Tasoua) : Jeûne recommandé avec celui d'Achoura. Le Prophète a dit qu'il jeûnerait aussi le 9 l'année suivante (rapporté par Muslim).",
+   "en": "📌 9 MUHARRAM (Tasu'a): Fasting is recommended along with Ashura. The Prophet said he would also fast the 9th the following year (reported by Muslim).",
+   "ar": "📌 تاسوعاء (9 محرم): يُستحب صيامه مع عاشوراء. قال النبي ﷺ إنه سيصوم التاسع في العام القادم (رواه مسلم).",
+   "ha": "📌 9 MUHARRAM (Tasu'a) : Azumi abin so ne tare da na Ashura. Annabi ya ce zai yi azumin ranar tara a shekara mai zuwa (Muslim ya ruwaito)."
+  },
+  "evt_six_shawwal": {
+   "fr": "🌙 SIX JOURS DE SHAWWAL : Jeûne recommandé après Ramadan, selon la majorité des savants (hadith rapporté par Muslim). L'école malikite le déconseille traditionnellement.",
+   "en": "🌙 SIX DAYS OF SHAWWAL: Fasting is recommended after Ramadan according to most scholars (hadith reported by Muslim). The Maliki school traditionally discourages it.",
+   "ar": "🌙 ست من شوال: يُستحب صيامها بعد رمضان عند جمهور العلماء (رواه مسلم)، والمالكية يكرهونها في المشهور.",
+   "ha": "🌙 KWANA SHIDA NA SHAWWAL : Azumi abin so ne bayan Ramadan a wajen yawancin malamai (hadisin Muslim). Mazhabar Maliki tana ganin shi makaruhi a al'adance."
+  },
+  "evt_nuit_impaire_21": {
+   "fr": "✨ NUIT DU 21 RAMADAN (ce soir, après Maghrib) : Nuit impaire des dix dernières, propice à la Nuit du Destin (Laylat al-Qadr). Veillée, prières et invocations. Selon le croissant, la date peut varier d'un jour : cherchez-la dans toutes les dix dernières nuits.",
+   "en": "✨ NIGHT OF 21 RAMADAN (this evening, after Maghrib): An odd night of the last ten, when Laylat al-Qadr (the Night of Decree) is sought. Vigil, prayers and supplications. Depending on the moon sighting the date may differ by one day: look for it on all of the last ten nights.",
+   "ar": "✨ ليلة 21 من رمضان (مساء اليوم بعد المغرب): ليلة وتر من العشر الأواخر تُلتمس فيها ليلة القدر. قيام ودعاء وصلاة. قد يختلف التاريخ يومًا بحسب رؤية الهلال، فالتمسها في كل ليالي العشر الأواخر.",
+   "ha": "✨ DARE NA 21 NA RAMADAN (yau da yamma bayan Maghrib) : Ɗaya daga cikin darare goma na ƙarshe, lokacin neman Lailatul Ƙadari. Ku yi sallar dare da addu'o'i. Kwanan wata na iya bambanta da rana ɗaya ta hanyar ganin wata, ku nemi shi a duk darare goma na ƙarshe."
+  },
+  "evt_nuit_impaire_23": {
+   "fr": "✨ NUIT DU 23 RAMADAN (ce soir, après Maghrib) : Nuit impaire des dix dernières, propice à la Nuit du Destin (Laylat al-Qadr). Veillée, prières et invocations. Selon le croissant, la date peut varier d'un jour : cherchez-la dans toutes les dix dernières nuits.",
+   "en": "✨ NIGHT OF 23 RAMADAN (this evening, after Maghrib): An odd night of the last ten, when Laylat al-Qadr (the Night of Decree) is sought. Vigil, prayers and supplications. Depending on the moon sighting the date may differ by one day: look for it on all of the last ten nights.",
+   "ar": "✨ ليلة 23 من رمضان (مساء اليوم بعد المغرب): ليلة وتر من العشر الأواخر تُلتمس فيها ليلة القدر. قيام ودعاء وصلاة. قد يختلف التاريخ يومًا بحسب رؤية الهلال، فالتمسها في كل ليالي العشر الأواخر.",
+   "ha": "✨ DARE NA 23 NA RAMADAN (yau da yamma bayan Maghrib) : Ɗaya daga cikin darare goma na ƙarshe, lokacin neman Lailatul Ƙadari. Ku yi sallar dare da addu'o'i. Kwanan wata na iya bambanta da rana ɗaya ta hanyar ganin wata, ku nemi shi a duk darare goma na ƙarshe."
+  },
+  "evt_nuit_impaire_25": {
+   "fr": "✨ NUIT DU 25 RAMADAN (ce soir, après Maghrib) : Nuit impaire des dix dernières, propice à la Nuit du Destin (Laylat al-Qadr). Veillée, prières et invocations. Selon le croissant, la date peut varier d'un jour : cherchez-la dans toutes les dix dernières nuits.",
+   "en": "✨ NIGHT OF 25 RAMADAN (this evening, after Maghrib): An odd night of the last ten, when Laylat al-Qadr (the Night of Decree) is sought. Vigil, prayers and supplications. Depending on the moon sighting the date may differ by one day: look for it on all of the last ten nights.",
+   "ar": "✨ ليلة 25 من رمضان (مساء اليوم بعد المغرب): ليلة وتر من العشر الأواخر تُلتمس فيها ليلة القدر. قيام ودعاء وصلاة. قد يختلف التاريخ يومًا بحسب رؤية الهلال، فالتمسها في كل ليالي العشر الأواخر.",
+   "ha": "✨ DARE NA 25 NA RAMADAN (yau da yamma bayan Maghrib) : Ɗaya daga cikin darare goma na ƙarshe, lokacin neman Lailatul Ƙadari. Ku yi sallar dare da addu'o'i. Kwanan wata na iya bambanta da rana ɗaya ta hanyar ganin wata, ku nemi shi a duk darare goma na ƙarshe."
+  },
+  "evt_nuit_impaire_27": {
+   "fr": "✨ NUIT DU 27 RAMADAN (ce soir, après Maghrib) : Nuit impaire des dix dernières, propice à la Nuit du Destin (Laylat al-Qadr). Veillée, prières et invocations. Selon le croissant, la date peut varier d'un jour : cherchez-la dans toutes les dix dernières nuits.",
+   "en": "✨ NIGHT OF 27 RAMADAN (this evening, after Maghrib): An odd night of the last ten, when Laylat al-Qadr (the Night of Decree) is sought. Vigil, prayers and supplications. Depending on the moon sighting the date may differ by one day: look for it on all of the last ten nights.",
+   "ar": "✨ ليلة 27 من رمضان (مساء اليوم بعد المغرب): ليلة وتر من العشر الأواخر تُلتمس فيها ليلة القدر. قيام ودعاء وصلاة. قد يختلف التاريخ يومًا بحسب رؤية الهلال، فالتمسها في كل ليالي العشر الأواخر.",
+   "ha": "✨ DARE NA 27 NA RAMADAN (yau da yamma bayan Maghrib) : Ɗaya daga cikin darare goma na ƙarshe, lokacin neman Lailatul Ƙadari. Ku yi sallar dare da addu'o'i. Kwanan wata na iya bambanta da rana ɗaya ta hanyar ganin wata, ku nemi shi a duk darare goma na ƙarshe."
+  },
+  "evt_nuit_impaire_29": {
+   "fr": "✨ NUIT DU 29 RAMADAN (ce soir, après Maghrib) : Nuit impaire des dix dernières, propice à la Nuit du Destin (Laylat al-Qadr). Veillée, prières et invocations. Selon le croissant, la date peut varier d'un jour : cherchez-la dans toutes les dix dernières nuits.",
+   "en": "✨ NIGHT OF 29 RAMADAN (this evening, after Maghrib): An odd night of the last ten, when Laylat al-Qadr (the Night of Decree) is sought. Vigil, prayers and supplications. Depending on the moon sighting the date may differ by one day: look for it on all of the last ten nights.",
+   "ar": "✨ ليلة 29 من رمضان (مساء اليوم بعد المغرب): ليلة وتر من العشر الأواخر تُلتمس فيها ليلة القدر. قيام ودعاء وصلاة. قد يختلف التاريخ يومًا بحسب رؤية الهلال، فالتمسها في كل ليالي العشر الأواخر.",
+   "ha": "✨ DARE NA 29 NA RAMADAN (yau da yamma bayan Maghrib) : Ɗaya daga cikin darare goma na ƙarshe, lokacin neman Lailatul Ƙadari. Ku yi sallar dare da addu'o'i. Kwanan wata na iya bambanta da rana ɗaya ta hanyar ganin wata, ku nemi shi a duk darare goma na ƙarshe."
+  },
+  "priere_titre": {
+   "fr": "🕋 Prière",
+   "en": "🕋 Prayer",
+   "ar": "🕋 الصلاة",
+   "ha": "🕋 Sallah"
+  },
+  "priere_fajr": {
+   "fr": "Fajr",
+   "en": "Fajr",
+   "ar": "الفجر",
+   "ha": "Asuba"
+  },
+  "priere_sunrise": {
+   "fr": "Lever",
+   "en": "Sunrise",
+   "ar": "الشروق",
+   "ha": "Fitowar Rana"
+  },
+  "priere_dhuhr": {
+   "fr": "Dhuhr",
+   "en": "Dhuhr",
+   "ar": "الظهر",
+   "ha": "Azahar"
+  },
+  "priere_asr": {
+   "fr": "Asr",
+   "en": "Asr",
+   "ar": "العصر",
+   "ha": "La'asar"
+  },
+  "priere_maghrib": {
+   "fr": "Maghrib",
+   "en": "Maghrib",
+   "ar": "المغرب",
+   "ha": "Magriba"
+  },
+  "priere_isha": {
+   "fr": "Isha",
+   "en": "Isha",
+   "ar": "العشاء",
+   "ha": "Isha'i"
+  },
+  "priere_info_distance": {
+   "fr": "Cap {cap}° — à {distance} km de la Kaaba",
+   "en": "Bearing {cap}° — {distance} km from the Kaaba",
+   "ar": "الاتجاه {cap}° — على بعد {distance} كم من الكعبة",
+   "ha": "Alkibla {cap}° — nisa da Kaaba kilomita {distance}"
+  },
+  "priere_note_pc": {
+   "fr": "Boussole en direct indisponible sur cet appareil — le disque reste orienté nord en haut.",
+   "en": "Live compass unavailable on this device — the dial stays north-up.",
+   "ar": "البوصلة الحية غير متوفرة على هذا الجهاز — يبقى القرص موجهًا نحو الشمال.",
+   "ha": "Ba a samun kamfas kai-tsaye a wannan na'urar — faifai zai kasance arewa a sama."
+  },
+  "priere_titre_evenements": {
+   "fr": "🌙 Événements du mois",
+   "en": "🌙 Events this month",
+   "ar": "🌙 أحداث هذا الشهر",
+   "ha": "🌙 Abubuwan da suka faru wannan wata"
+  },
+  "priere_aucun_evenement_mois": {
+   "fr": "Aucun événement particulier ce mois-ci.",
+   "en": "No particular event this month.",
+   "ar": "لا يوجد حدث خاص هذا الشهر.",
+   "ha": "Babu wani muhimmin abu wannan wata."
+  },
+  "priere_dans_minutes": {
+   "fr": "{priere} dans {minutes} min",
+   "en": "{priere} in {minutes} min",
+   "ar": "{priere} خلال {minutes} د",
+   "ha": "{priere} cikin mintuna {minutes}"
+  },
+  "priere_prochaine": {
+   "fr": "Prochaine prière",
+   "en": "Next prayer",
+   "ar": "الصلاة القادمة",
+   "ha": "Sallah ta gaba"
+  },
+  "priere_dans_heures": {
+   "fr": "{priere} dans {heures} h {minutes} min",
+   "en": "{priere} in {heures} h {minutes} min",
+   "ar": "{priere} خلال {heures} س {minutes} د",
+   "ha": "{priere} cikin awa {heures} da mintuna {minutes}"
+  },
+  "priere_demain": {
+   "fr": "demain",
+   "en": "tomorrow",
+   "ar": "غدًا",
+   "ha": "gobe"
+  },
+  "priere_etat_faite": {
+   "fr": "Faite",
+   "en": "Done",
+   "ar": "تمت",
+   "ha": "An yi"
+  },
+  "priere_etat_proche": {
+   "fr": "Proche",
+   "en": "Soon",
+   "ar": "قريبة",
+   "ha": "Ta kusa"
+  },
+  "priere_etat_passee": {
+   "fr": "Heure passée",
+   "en": "Time passed",
+   "ar": "فات وقتها",
+   "ha": "Lokaci ya wuce"
+  },
+  "priere_etat_a_venir": {
+   "fr": "À venir",
+   "en": "Upcoming",
+   "ar": "قادمة",
+   "ha": "Mai zuwa"
+  },
+  "priere_cocher": {
+   "fr": "Marquer comme faite",
+   "en": "Mark as done",
+   "ar": "تحديد كمؤداة",
+   "ha": "Yi alama an yi"
+  },
+  "priere_qibla": {
+   "fr": "Qibla",
+   "en": "Qibla",
+   "ar": "القبلة",
+   "ha": "Alkibla"
+  },
+  "priere_aligne": {
+   "fr": "Vous faites face à la Qibla",
+   "en": "You are facing the Qibla",
+   "ar": "أنت متجه نحو القبلة",
+   "ha": "Kana fuskantar Alkibla"
+  },
+  "priere_lieu_invalide": {
+   "fr": "Position invalide. Active la localisation ou choisis une ville.",
+   "en": "Invalid location. Turn on location or choose a city.",
+   "ar": "الموقع غير صالح. فعّل تحديد الموقع أو اختر مدينة.",
+   "ha": "Wuri bai inganta ba. Kunna wurin ko zaɓi birni."
+  },
+  "priere_note_magnetique": {
+   "fr": "Le cap lu est magnétique : l'écart avec le nord vrai peut atteindre quelques degrés. Pour étalonner, dessinez un 8 avec le téléphone.",
+   "en": "The heading is magnetic: the difference from true north can reach a few degrees. To calibrate, draw a figure 8 with your phone.",
+   "ar": "الاتجاه المقروء مغناطيسي: قد يصل الفرق عن الشمال الحقيقي إلى بضع درجات. للمعايرة، ارسم الرقم 8 بالهاتف.",
+   "ha": "Alkiblar da aka karanta ta maganaɗisu ce: bambancinta da arewa ta gaskiya na iya kai ƴan digiri. Domin daidaitawa, zana lamba 8 da wayarka."
+  },
+  "evt_tachriq": {
+   "fr": "🍽️ JOURS DE TACHRIQ (11, 12, 13 Dhu al-Hijjah) : Jours pour manger, boire et invoquer Allah. Le jeûne est interdit (hadith rapporté par Muslim), sauf cas particulier du pèlerin qui n'a pas de bête à immoler, selon plusieurs savants. Multipliez le Takbir et le Dhikr.",
+   "en": "🍽️ DAYS OF TASHRIQ (11, 12, 13 Dhu al-Hijjah): Days for eating, drinking and remembering Allah. Fasting is forbidden (hadith reported by Muslim), except in the special case of a pilgrim who has no animal to sacrifice, according to several scholars. Increase Takbir and Dhikr.",
+   "ar": "🍽️ أيام التشريق (11 و12 و13 ذو الحجة): أيام أكل وشرب وذكر لله. يحرم صيامها (رواه مسلم)، إلا للحاج الذي لم يجد الهدي عند عدد من العلماء. أكثروا من التكبير والذكر.",
+   "ha": "🍽️ KWANAKIN TASHRIQ (11, 12, 13 Dhu al-Hijjah) : Kwanakin ci, sha da ambaton Allah. Azumi haramun ne a cikinsu (Muslim ya ruwaito), sai dai alhaji wanda bai sami dabbar yanka ba a wajen malamai da yawa. Ku ƙara Takbir da Zikiri."
+  },
+  "priere_champ_perturbe": {
+   "fr": "Champ magnétique perturbé (masse métallique, aimant, voiture) : le cap s'appuie sur le gyroscope. Éloignez-vous ou dessinez un 8 avec le téléphone.",
+   "en": "Magnetic field disturbed (metal, magnet, car): the heading relies on the gyroscope. Move away or draw a figure 8 with your phone.",
+   "ar": "المجال المغناطيسي مضطرب (معدن أو مغناطيس أو سيارة): يعتمد الاتجاه على الجيروسكوب. ابتعد أو ارسم الرقم 8 بالهاتف.",
+   "ha": "Maganaɗisun wurin ya ɓaci (ƙarfe, maganaɗisu, mota): ana dogara da gyroscope. Ku matsa daga wurin ko ku zana lamba 8 da waya."
+  },
+  "priere_position_par_defaut": {
+   "fr": "Position par défaut. Activez la localisation pour des horaires exacts.",
+   "en": "Default location. Turn on location for accurate times.",
+   "ar": "موقع افتراضي. فعّل تحديد الموقع للحصول على أوقات دقيقة.",
+   "ha": "Wurin da aka saba. Kunna wurin domin samun ainihin lokuta."
+  },
+  "alarme_priere_titre": {
+   "fr": "🕌 {priere}",
+   "en": "🕌 {priere}",
+   "ar": "🕌 صلاة {priere}",
+   "ha": "🕌 {priere}"
+  },
+  "alarme_priere_corps": {
+   "fr": "C'est l'heure de la prière {priere}.",
+   "en": "It is time for {priere} prayer.",
+   "ar": "حان وقت صلاة {priere}.",
+   "ha": "Lokacin salla {priere} ya yi."
+  },
+  "alarme_stop_bouton": {
+   "fr": "Arrêter l'adhan",
+   "en": "Stop Adhan",
+   "ar": "إيقاف الأذان",
+   "ha": "Daina Adhan"
+  },
+  "priere_cadre_alarmes": {
+   "fr": "🔔 Notifications de prière",
+   "en": "🔔 Prayer Notifications",
+   "ar": "🔔 تنبيهات الصلاة",
+   "ha": "🔔 Sanarwar Salla"
+  },
+  "priere_desc_alarmes": {
+   "fr": "Activez ou désactivez les alarmes pour chaque prière.",
+   "en": "Enable or disable alarms for each prayer.",
+   "ar": "فعّل أو عطّل التنبيهات لكل صلاة.",
+   "ha": "Kunna ko kashe faɗakarwa ga kowace salla."
+  },
+  "priere_tester_alarme": {
+   "fr": "Tester l'alarme (10s)",
+   "en": "Test alarm (10s)",
+   "ar": "اختبار الإنذار (10 ثوانٍ)",
+   "ha": "Gwada fadakarwa (daƙiƙa 10)"
+  },
+  "alarme_lever_corps": {
+   "fr": "Le soleil se lève : le temps de Fajr s'achève.",
+   "en": "The sun is rising: the time of Fajr has ended.",
+   "ar": "طلعت الشمس: انتهى وقت الفجر.",
+   "ha": "Rana ta fito: lokacin Fajr ya wuce."
+  },
+  "alarme_test_titre": {
+   "fr": "Test de l'alarme",
+   "en": "Alarm test",
+   "ar": "اختبار التنبيه",
+   "ha": "Gwajin fadakarwa"
+  },
+  "alarme_test_corps": {
+   "fr": "Si vous entendez l'adhan, les alarmes fonctionnent.",
+   "en": "If you hear the adhan, alarms are working.",
+   "ar": "إذا سمعت الأذان فالتنبيهات تعمل.",
+   "ha": "Idan kun ji kiran sallah, fadakarwa na aiki."
+  },
+  "priere_alarme_active": {
+   "fr": "Alarme activée",
+   "en": "Alarm on",
+   "ar": "التنبيه مفعّل",
+   "ha": "An kunna fadakarwa"
+  },
+  "priere_alarme_inactive": {
+   "fr": "Alarme désactivée",
+   "en": "Alarm off",
+   "ar": "التنبيه معطّل",
+   "ha": "An kashe fadakarwa"
+  },
+  "priere_style_liste": {
+   "fr": "Liste",
+   "en": "List",
+   "ar": "قائمة",
+   "ha": "Jerin"
+  },
+  "priere_style_rosace": {
+   "fr": "Rosace",
+   "en": "Rosette",
+   "ar": "وردة",
+   "ha": "Furen"
+  },
+  "priere_choisir_style": {
+   "fr": "Choisir l'affichage",
+   "en": "Choose the layout",
+   "ar": "اختر طريقة العرض",
+   "ha": "Zaɓi tsarin nuni"
+  },
+  "priere_permission_alarmes": {
+   "fr": "Les alarmes ne peuvent pas être programmées : autorisez les notifications et les alarmes exactes dans les réglages du téléphone.",
+   "en": "Alarms cannot be scheduled: allow notifications and exact alarms in the phone settings.",
+   "ar": "تعذّر جدولة التنبيهات: اسمح بالإشعارات والتنبيهات الدقيقة في إعدادات الهاتف.",
+   "ha": "Ba za a iya tsara fadakarwa ba: ba da izinin sanarwa da ainihin fadakarwa a saitunan waya."
+  },
+  "priere_point_nord": {
+   "fr": "N",
+   "en": "N",
+   "ar": "N",
+   "ha": "A"
+  },
+  "priere_point_est": {
+   "fr": "E",
+   "en": "E",
+   "ar": "E",
+   "ha": "G"
+  },
+  "priere_point_sud": {
+   "fr": "S",
+   "en": "S",
+   "ar": "S",
+   "ha": "K"
+  },
+  "priere_point_ouest": {
+   "fr": "O",
+   "en": "W",
+   "ar": "W",
+   "ha": "Y"
+  },
+  "priere_horloge_hint": {
+   "fr": "Heure exacte",
+   "en": "Exact time",
+   "ar": "الوقت الدقيق",
+   "ha": "Ainihin lokaci"
+  },
+  "priere_essai_programme": {
+   "fr": "Alarme d'essai programmée dans 10 secondes.",
+   "en": "Test alarm scheduled in 10 seconds.",
+   "ar": "تمت جدولة تنبيه تجريبي بعد 10 ثوانٍ.",
+   "ha": "An tsara fadakarwar gwaji cikin sakan 10."
   }
  }
 }

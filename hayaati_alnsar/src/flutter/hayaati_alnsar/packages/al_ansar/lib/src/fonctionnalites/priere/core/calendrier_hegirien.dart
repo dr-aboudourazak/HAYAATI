@@ -112,10 +112,25 @@ int calculerAgeIslamiqueDepuisTexte(String naissance, {DateTime? aujourdhui, int
 }
 
 /// La clé de traduction de la grande date du calendrier sunnite correspondant à ce jour, ou null.
-/// Mêmes événements que le moteur Python : jours blancs (13, 14, 15 de chaque mois sauf Ramadan et le 13 Dhu al-Hijjah), fin de
-/// Ramadan (à partir du 25), les neuf premiers jours de Dhu al-Hijjah (evt_dhu_hijjah_N), Arafa (9), Aïd al-Adha (10 Dhu al-Hijjah),
-/// Achoura (10 Muharram). L'Aïd al-Fitr (1er Shawwal) n'y figure PAS : voir LISEZMOI_lot_F2.md.
+///
+/// Lot F3 : même fonction que `obtenir_evenement_hegiri` de core/time_engine.py, corrigée des deux côtés. Dates signalées :
+/// 1er Muharram (nouvel an hégirien), 9 Muharram (Tasoua), 10 Muharram (Achoura), 1er Ramadan, les nuits impaires des dix dernières
+/// nuits (voir ci-dessous), les jours de fin de Ramadan (à partir du 25), l'Aïd al-Fitr (1er Shawwal), les six jours de Shawwal
+/// (fenêtre du 2 au 7), les neuf premiers jours de Dhu al-Hijjah (evt_dhu_hijjah_N), Arafa (9), l'Aïd al-Adha (10 Dhu al-Hijjah) et
+/// les jours de Tachriq (11, 12, 13 Dhu al-Hijjah, jeûne interdit, lot F4) et les jours blancs (13, 14, 15 de chaque mois sauf Ramadan,
+/// et sauf le 13 Dhu al-Hijjah, déjà jour de Tachriq).
+///
+/// Nuits impaires : la date hégirienne change au coucher du soleil, alors que ce calendrier change à minuit. Le soir du 20 Ramadan
+/// (après Maghrib) commence donc la nuit du 21 ; la clé evt_nuit_impaire_21 est renvoyée le 20, et ainsi de suite pour 23, 25, 27, 29.
+/// Quand deux événements tombent le même jour, le plus précis l'emporte (la nuit du 27 prime sur « fin de Ramadan »).
 String? evenementHegirien(int moisH, int jourH) {
+  if (moisH == 10 && jourH == 1) return 'evt_aid_fitr';
+  if (moisH == 9 && jourH == 1) return 'evt_ramadan';
+  if (moisH == 1 && jourH == 1) return 'evt_nouvel_an_hegirien';
+  if (moisH == 1 && jourH == 9) return 'evt_tasua';
+  if (moisH == 10 && jourH >= 2 && jourH <= 7) return 'evt_six_shawwal';
+  if (moisH == 9 && const <int>[20, 22, 24, 26, 28].contains(jourH)) return 'evt_nuit_impaire_${jourH + 1}';
+  if (moisH == 12 && jourH >= 11 && jourH <= 13) return 'evt_tachriq';
   if (const <int>[13, 14, 15].contains(jourH) && moisH != 9) {
     if (!(moisH == 12 && jourH == 13)) return 'evt_jours_blancs';
   }

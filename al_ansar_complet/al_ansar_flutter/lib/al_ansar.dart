@@ -33,3 +33,52 @@ export 'src/fonctionnalites/priere/core/calendrier_hegirien.dart'
         gregorienVersHegirien,
         hegirienDe,
         moisHegiriens;
+export 'src/fonctionnalites/priere/core/hote_priere.dart' show EcoleAsr, LieuPriere, PriereHote, ReglagesPriere, StyleEcranPriere;
+export 'src/fonctionnalites/priere/core/situation_priere.dart'
+    show
+        EtatPriere,
+        ProchainePriere,
+        SituationPriere,
+        calculerSituationPriere,
+        evaluerEtatPrieres,
+        instantsPrieres,
+        prieresObligatoires,
+        trouverProchainePriere;
+export 'src/fonctionnalites/priere/core/texte_evenement.dart' show texteEvenement;
+export 'src/fonctionnalites/priere/core/boussole.dart' show ecartAngulaire, estAligne, lisserCap, normaliser360;
+export 'src/fonctionnalites/priere/controleur/controleur_priere.dart' show ControleurPriere;
+export 'src/fonctionnalites/priere/gui/boussole_qibla.dart' show BoussoleQibla;
+export 'src/fonctionnalites/priere/gui/ecran_priere.dart' show EcranPriere;
+export 'src/fonctionnalites/priere/core/filtre_boussole.dart'
+    show
+        FiltreBoussole,
+        FusionBoussole,
+        appliquerCalibrationCap,
+        calculerCapBoussole,
+        decalageCalibrationDeg,
+        inverserSensRotation,
+        seuilDesynchroCapteursS,
+        signeGyroZ;
+export 'src/fonctionnalites/priere/core/pilote_cap.dart' show LectureCap, LectureXyz, PiloteCap;
+export 'src/fonctionnalites/priere/gui/module_priere.dart' show ModulePriere;
+export 'src/services/cap_sensors_plus.dart' show capteursDeCapSupportes, creerPiloteCapSensorsPlus;
+export 'src/fonctionnalites/priere/core/alarmes_priere.dart'
+    show
+        AlarmePrevue,
+        PreferenceAlarme,
+        ReglagesAlarmes,
+        clesAlarmes,
+        fenetrePlanificationJours,
+        identifiantAlarmeEssai,
+        identifiantAlarmePriere,
+        identifiantPrieresMax,
+        identifiantPrieresMin,
+        nombreSonneries,
+        planifierAlarmesPrieres,
+        sonAdhan,
+        sonAdhanFajr;
+export 'src/fonctionnalites/priere/core/audio_mp3.dart' show debutAudioMp3, finAudioMp3, repeterMp3;
+export 'src/fonctionnalites/priere/core/gestionnaire_alarmes.dart' show GestionnaireAlarmes, MoteurAlarme, ResultatPlanification;
+export 'src/fonctionnalites/priere/gui/rosace_priere.dart' show RosacePriere;
+export 'src/services/alarme_adhan.dart' show MoteurAlarmeAdhan;
+export 'src/services/vibration_alignement.dart' show vibrerAlignement;
