@@ -65,6 +65,7 @@ export 'src/services/cap_sensors_plus.dart' show capteursDeCapSupportes, creerPi
 export 'src/fonctionnalites/priere/core/alarmes_priere.dart'
     show
         AlarmePrevue,
+        ChoixSon,
         PreferenceAlarme,
         ReglagesAlarmes,
         clesAlarmes,
@@ -80,5 +81,17 @@ export 'src/fonctionnalites/priere/core/alarmes_priere.dart'
 export 'src/fonctionnalites/priere/core/audio_mp3.dart' show debutAudioMp3, finAudioMp3, repeterMp3;
 export 'src/fonctionnalites/priere/core/gestionnaire_alarmes.dart' show GestionnaireAlarmes, MoteurAlarme, ResultatPlanification;
 export 'src/fonctionnalites/priere/gui/rosace_priere.dart' show RosacePriere;
+export 'src/fonctionnalites/priere/core/format_date.dart' show libelleDateGregorienne, libelleDateHegirienne;
 export 'src/services/alarme_adhan.dart' show MoteurAlarmeAdhan;
+export 'src/services/notification_dates.dart' show MoteurNotificationLocale;
+export 'src/fonctionnalites/priere/core/notifications_dates.dart'
+    show
+        GestionnaireNotificationsDates,
+        MoteurNotification,
+        NotificationDate,
+        NotificationProgrammee,
+        clesDatesNotifiees,
+        estIdentifiantNotificationDate,
+        identifiantNotificationDate,
+        planifierNotificationsDates;
 export 'src/services/vibration_alignement.dart' show vibrerAlignement;

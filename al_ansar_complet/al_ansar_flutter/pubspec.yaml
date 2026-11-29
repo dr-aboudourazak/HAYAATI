@@ -19,6 +19,9 @@ dependencies:
   geolocator: ">=13.0.0"
   sensors_plus: ">=6.1.0"
   alarm: ^5.1.5
+  # Notifications des grandes dates du calendrier hégirien (lot G1c) : services/notification_dates.dart.
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.0
   permission_handler: ">=11.3.0"
   vibration: ">=2.0.0 <4.0.0"
 

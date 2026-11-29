@@ -7,9 +7,11 @@ import '../../../commun/core/i18n.dart';
 import '../controleur/controleur_priere.dart';
 import '../core/alarmes_priere.dart';
 import '../core/gestionnaire_alarmes.dart';
+import '../core/notifications_dates.dart';
 import '../core/hote_priere.dart';
 import '../core/pilote_cap.dart';
 import 'ecran_priere.dart';
+import 'reglages_priere.dart';
 
 /// Le module Prière prêt à brancher : il crée le contrôleur, va chercher la position, programme les alarmes d'adhan et affiche l'écran.
 /// L'hôte n'a qu'à fournir ce qui lui appartient : les textes, la position, le moteur d'alarme du système, les préférences enregistrées
@@ -27,7 +29,11 @@ class ModulePriere extends StatefulWidget {
     this.faites = const <String>{},
     this.alarmes,
     this.surAlarmes,
-    this.styleInitial = StyleEcranPriere.liste,
+    this.surReglages,
+    this.moteurNotifications,
+    this.notificationsDatesActives = true,
+    this.surNotificationsDates,
+    this.styleInitial = StyleEcranPriere.rosace,
     this.surStyle,
     this.moteurAlarme,
     this.fournisseurPosition,
@@ -46,6 +52,20 @@ class ModulePriere extends StatefulWidget {
   /// Préférences d'alarme enregistrées (null : réglages par défaut) et appel quand la personne les change : l'hôte enregistre.
   final ReglagesAlarmes? alarmes;
   final void Function(ReglagesAlarmes alarmes)? surAlarmes;
+
+  /// Réglages de la personne (méthode de calcul, école de l'Asr) : [reglages] au départ, et appel quand elle les change : l'hôte
+  /// enregistre.
+  final void Function(ReglagesPriere reglages)? surReglages;
+
+  /// Le système de notifications des grandes dates du calendrier (par exemple `MoteurNotificationLocale`). Sans lui, aucune
+  /// notification de date n'est programmée et le réglage n'est pas proposé.
+  final MoteurNotification? moteurNotifications;
+
+  /// Le réglage enregistré : notifications des grandes dates actives ou non (actives par défaut).
+  final bool notificationsDatesActives;
+
+  /// Appelé quand la personne active ou coupe les notifications des grandes dates : l'hôte enregistre.
+  final void Function(bool actives)? surNotificationsDates;
 
   /// Présentation choisie (liste ou rosace) et appel quand la personne en change : l'hôte enregistre.
   final StyleEcranPriere styleInitial;
@@ -71,6 +91,11 @@ class ModulePriere extends StatefulWidget {
 class _EtatModulePriere extends State<ModulePriere> {
   late final ControleurPriere _controleur;
   late ReglagesAlarmes _alarmes;
+  late ReglagesPriere _reglages;
+  late bool _notifDates;
+  GestionnaireNotificationsDates? _gestionnaireDates;
+  bool _datesEnCours = false;
+  bool _datesEncore = false;
   late StyleEcranPriere _style;
   late LieuPriere _lieu;
   GestionnaireAlarmes? _gestionnaire;
@@ -85,22 +110,29 @@ class _EtatModulePriere extends State<ModulePriere> {
     super.initState();
     _lieu = widget.lieuParDefaut;
     _alarmes = widget.alarmes ?? ReglagesAlarmes();
+    _reglages = widget.reglages;
     _style = widget.styleInitial;
-    _controleur = ControleurPriere(PriereHote(lieu: _lieu, reglages: widget.reglages, faites: widget.faites));
+    _controleur = ControleurPriere(PriereHote(lieu: _lieu, reglages: _reglages, faites: widget.faites));
     final moteur = widget.moteurAlarme;
     if (moteur != null) _gestionnaire = GestionnaireAlarmes(moteur);
+    _notifDates = widget.notificationsDatesActives;
+    final moteurDates = widget.moteurNotifications;
+    if (moteurDates != null) _gestionnaireDates = GestionnaireNotificationsDates(moteurDates);
     final fournisseur = widget.fournisseurPosition;
     if (fournisseur != null) {
       _position = fournisseur(precis: false).listen(_surPosition, onError: (Object _) {});
     }
     _replanifier();
+    _replanifierDates();
   }
 
   @override
   void didUpdateWidget(ModulePriere ancien) {
     super.didUpdateWidget(ancien);
+    // Les textes des notifications suivent la langue : on les reprogramme quand elle change.
+    if (ancien.t.langue != widget.t.langue) _replanifierDates();
     if (ancien.faites != widget.faites) {
-      _controleur.mettreAJour(PriereHote(lieu: _lieu, reglages: widget.reglages, faites: widget.faites));
+      _controleur.mettreAJour(PriereHote(lieu: _lieu, reglages: _reglages, faites: widget.faites));
     }
   }
 
@@ -110,7 +142,7 @@ class _EtatModulePriere extends State<ModulePriere> {
     final lieu = LieuPriere(latitude: p.coord.lat, longitude: p.coord.lon);
     if (!lieu.estValide) return;
     _lieu = lieu;
-    _controleur.mettreAJour(PriereHote(lieu: lieu, reglages: widget.reglages, faites: widget.faites));
+    _controleur.mettreAJour(PriereHote(lieu: lieu, reglages: _reglages, faites: widget.faites));
     setState(() => _positionParDefaut = false);
     _replanifier();
   }
@@ -130,7 +162,7 @@ class _EtatModulePriere extends State<ModulePriere> {
         _replanifierEncore = false;
         final r = await gestionnaire.replanifier(
           lieu: _lieu,
-          reglages: widget.reglages,
+          reglages: _reglages,
           alarmes: _alarmes,
           maintenant: DateTime.now(),
           t: widget.t.call,
@@ -148,6 +180,65 @@ class _EtatModulePriere extends State<ModulePriere> {
     setState(() => _alarmes = _alarmes.basculer(cle));
     widget.surAlarmes?.call(_alarmes);
     _replanifier();
+  }
+
+  /// Reprogramme les notifications des grandes dates (même principe que [_replanifier] : jamais deux à la fois).
+  Future<void> _replanifierDates() async {
+    final gestionnaire = _gestionnaireDates;
+    if (gestionnaire == null) return;
+    if (_datesEnCours) {
+      _datesEncore = true;
+      return;
+    }
+    _datesEnCours = true;
+    try {
+      do {
+        _datesEncore = false;
+        await gestionnaire.replanifier(
+          maintenant: DateTime.now(),
+          t: widget.t.call,
+          actives: _notifDates,
+          ajustementFiqh: _reglages.ajustementLunaireJours,
+        );
+      } while (_datesEncore && mounted);
+    } finally {
+      _datesEnCours = false;
+    }
+  }
+
+  void _changerNotificationsDates(bool actives) {
+    setState(() => _notifDates = actives);
+    widget.surNotificationsDates?.call(actives);
+    _replanifierDates();
+  }
+
+  /// La personne a changé la méthode ou l'école de l'Asr : les horaires et les alarmes sont recalculés avec les nouvelles valeurs.
+  void _changerReglages(ReglagesPriere reglages) {
+    setState(() => _reglages = reglages);
+    _controleur.mettreAJour(PriereHote(lieu: _lieu, reglages: reglages, faites: widget.faites));
+    widget.surReglages?.call(reglages);
+    _replanifier();
+  }
+
+  /// La personne a changé l'adhan ou le volume depuis la feuille de réglages.
+  void _changerAlarmes(ReglagesAlarmes alarmes) {
+    setState(() => _alarmes = alarmes);
+    widget.surAlarmes?.call(alarmes);
+    _replanifier();
+  }
+
+  void _ouvrirReglages() {
+    unawaited(ouvrirReglagesPriere(
+      context,
+      t: widget.t,
+      reglages: _reglages,
+      alarmes: _alarmes,
+      surReglages: _changerReglages,
+      surAlarmes: _changerAlarmes,
+      surTester: _gestionnaire == null ? null : _tester,
+      notificationsDates: _notifDates,
+      surNotificationsDates: _gestionnaireDates == null ? null : _changerNotificationsDates,
+    ));
   }
 
   void _changerStyle(StyleEcranPriere style) {
@@ -181,6 +272,7 @@ class _EtatModulePriere extends State<ModulePriere> {
       positionParDefaut: _positionParDefaut,
       style: _style,
       surChangerStyle: _changerStyle,
+      surOuvrirReglages: _ouvrirReglages,
       surTesterAlarme: _gestionnaire == null ? null : _tester,
       permissionAlarmesRefusee: _permissionRefusee,
     );

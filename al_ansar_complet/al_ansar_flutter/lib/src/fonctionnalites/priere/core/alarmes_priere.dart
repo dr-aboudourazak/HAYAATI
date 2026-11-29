@@ -118,6 +118,31 @@ class ReglagesAlarmes {
   /// Active ou désactive l'alarme de [cle].
   ReglagesAlarmes basculer(String cle) => avec(cle, this[cle].copieAvec(actif: !this[cle].actif));
 
+  /// Les cinq prières (sans le lever du soleil) : celles que concernent [avecSon], [choixSon] et [volumeAdhan].
+  static const List<String> clesPrieres = <String>['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+
+  /// L'adhan choisi, déduit des sons de Fajr et de Dhuhr (tout autre mélange compte comme [ChoixSon.automatique]).
+  ChoixSon get choixSon {
+    final fajr = _valeurs['fajr']!.son;
+    final dhuhr = _valeurs['dhuhr']!.son;
+    if (fajr == sonAdhan && dhuhr == sonAdhan) return ChoixSon.adhan;
+    if (fajr == sonAdhanFajr && dhuhr == sonAdhanFajr) return ChoixSon.adhanFajr;
+    return ChoixSon.automatique;
+  }
+
+  /// Le volume de l'adhan (celui de Dhuhr ; les cinq prières le partagent quand elles ont été réglées par [avecSon]).
+  double get volumeAdhan => _valeurs['dhuhr']!.volume;
+
+  /// Nouveaux réglages où les cinq prières sonnent avec l'adhan de [choix] et, si [volume] est donné, à ce volume. Les alarmes
+  /// actives ou coupées, la vibration et le lever du soleil ne changent pas.
+  ReglagesAlarmes avecSon(ChoixSon choix, {double? volume}) {
+    var r = this;
+    for (final c in clesPrieres) {
+      r = r.avec(c, r[c].copieAvec(son: choix.sonPour(c), volume: volume));
+    }
+    return r;
+  }
+
   int get nombreActives => clesAlarmes.where((c) => _valeurs[c]!.actif).length;
 
   Map<String, Object> toJson() => <String, Object>{for (final c in clesAlarmes) c: _valeurs[c]!.toJson()};
@@ -135,6 +160,35 @@ class ReglagesAlarmes {
 
   @override
   int get hashCode => Object.hashAll(clesAlarmes.map((c) => _valeurs[c]));
+}
+
+/// Quel adhan sonne pour les cinq prières (le lever du soleil garde son propre réglage).
+enum ChoixSon {
+  /// Réglage d'origine : Fajr avec son adhan propre, les autres prières avec l'adhan standard.
+  automatique,
+
+  /// L'adhan standard pour toutes les prières.
+  adhan,
+
+  /// L'adhan de Fajr pour toutes les prières.
+  adhanFajr;
+
+  /// Nom enregistré par l'hôte.
+  String get nomStocke => name;
+
+  static ChoixSon depuisNom(String? nom) {
+    for (final c in values) {
+      if (c.name == nom) return c;
+    }
+    return ChoixSon.automatique;
+  }
+
+  /// Clé d'asset du son pour la prière [cle].
+  String sonPour(String cle) => switch (this) {
+        ChoixSon.automatique => cle == 'fajr' ? sonAdhanFajr : sonAdhan,
+        ChoixSon.adhan => sonAdhan,
+        ChoixSon.adhanFajr => sonAdhanFajr,
+      };
 }
 
 /// Une alarme à programmer.

@@ -7,6 +7,7 @@ import '../../../commun/core/i18n.dart';
 import '../../../commun/gui/theme/theme_hayaati.dart';
 import '../controleur/controleur_priere.dart';
 import '../core/alarmes_priere.dart';
+import '../core/format_date.dart';
 import '../core/hote_priere.dart';
 import '../core/pilote_cap.dart';
 import '../core/situation_priere.dart';
@@ -33,10 +34,11 @@ class EcranPriere extends StatefulWidget {
     this.surAlignement,
     this.integre = false,
     this.positionParDefaut = false,
-    this.style = StyleEcranPriere.liste,
+    this.style = StyleEcranPriere.rosace,
     this.surChangerStyle,
     this.surTesterAlarme,
     this.permissionAlarmesRefusee = false,
+    this.surOuvrirReglages,
   });
 
   final ControleurPriere controleur;
@@ -66,6 +68,9 @@ class EcranPriere extends StatefulWidget {
 
   /// Vrai quand le système a refusé les autorisations d'alarme : l'écran explique quoi faire.
   final bool permissionAlarmesRefusee;
+
+  /// Ouvre la feuille de réglages de la personne (méthode de calcul, école de l'Asr, adhan). Sans lui, le bouton n'est pas affiché.
+  final VoidCallback? surOuvrirReglages;
 
   @override
   State<EcranPriere> createState() => _EtatEcranPriere();
@@ -108,7 +113,14 @@ class _EtatEcranPriere extends State<EcranPriere> {
     final t = widget.t;
     final c = widget.controleur;
     return Scaffold(
-      appBar: barreHayaati(t('priere_titre'), integre: widget.integre),
+      appBar: barreHayaati(
+        t('priere_titre'),
+        integre: widget.integre,
+        actions: <Widget>[
+          if (widget.surOuvrirReglages != null)
+            IconButton(icon: const Icon(Icons.tune), tooltip: t('priere_reglages_titre'), onPressed: widget.surOuvrirReglages),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: c,
         builder: (context, _) {
@@ -199,8 +211,6 @@ String _hhmm(DateTime d) => '${d.hour.toString().padLeft(2, '0')}:${d.minute.toS
 
 String _jjmm(DateTime d) => '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}';
 
-String _jjmmaaaa(DateTime d) => '${_jjmm(d)}/${d.year}';
-
 class _TitreCarte extends StatelessWidget {
   const _TitreCarte(this.texte);
 
@@ -233,14 +243,14 @@ class _ChoixStyle extends StatelessWidget {
       children: <Widget>[
         Text(t('priere_choisir_style'), style: theme.bodySmall?.copyWith(color: ch.grisTexte)),
         ChoiceChip(
-          label: Text(t('priere_style_liste')),
-          selected: style == StyleEcranPriere.liste,
-          onSelected: choisir == null ? null : (_) => choisir(StyleEcranPriere.liste),
-        ),
-        ChoiceChip(
           label: Text(t('priere_style_rosace')),
           selected: style == StyleEcranPriere.rosace,
           onSelected: choisir == null ? null : (_) => choisir(StyleEcranPriere.rosace),
+        ),
+        ChoiceChip(
+          label: Text(t('priere_style_liste')),
+          selected: style == StyleEcranPriere.liste,
+          onSelected: choisir == null ? null : (_) => choisir(StyleEcranPriere.liste),
         ),
       ],
     );
@@ -266,10 +276,10 @@ class _EnteteDate extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('${situation.dateHegirienne}', style: theme.titleLarge?.copyWith(color: ch.vertProfond, fontWeight: FontWeight.bold)),
+            Text(libelleDateHegirienne(situation.dateHegirienne, t.call), style: theme.titleLarge?.copyWith(color: ch.vertProfond, fontWeight: FontWeight.bold)),
             const SizedBox(height: 2),
             Text(
-              ville.isEmpty ? _jjmmaaaa(situation.maintenant) : '${_jjmmaaaa(situation.maintenant)} · $ville',
+              ville.isEmpty ? libelleDateGregorienne(situation.maintenant, t.call) : '${libelleDateGregorienne(situation.maintenant, t.call)} · $ville',
               style: theme.bodyMedium?.copyWith(color: ch.grisTexte),
             ),
             if (positionParDefaut) ...<Widget>[

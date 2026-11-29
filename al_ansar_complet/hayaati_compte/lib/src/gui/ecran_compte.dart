@@ -1,0 +1,238 @@
+import 'package:flutter/material.dart';
+
+import '../core/gestionnaire_compte.dart';
+import '../core/service_comptes.dart';
+import '../core/textes_compte.dart';
+import 'champs.dart';
+
+/// Le compte de la personne connectée : changer le mot de passe, se déconnecter, supprimer le compte. Se ferme tout seul quand la
+/// personne repasse en visiteur.
+class EcranCompte extends StatefulWidget {
+  const EcranCompte({super.key, required this.gestionnaire, required this.textes});
+
+  final GestionnaireCompte gestionnaire;
+  final TextesCompte textes;
+
+  @override
+  State<EcranCompte> createState() => _EtatEcranCompte();
+}
+
+class _EtatEcranCompte extends State<EcranCompte> {
+  void _message(String texte) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texte)));
+
+  Future<void> _deconnecter() async {
+    final t = widget.textes;
+    final oui = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: t.rtl ? TextDirection.rtl : TextDirection.ltr,
+        child: AlertDialog(
+          content: Text(t('compte_deconnecter_confirmer')),
+          actions: <Widget>[
+            TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(t('compte_annuler'))),
+            FilledButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text(t('compte_deconnecter'))),
+          ],
+        ),
+      ),
+    );
+    if (oui != true) return;
+    await widget.gestionnaire.deconnecter();
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _changerMotDePasse() async {
+    final t = widget.textes;
+    final ancien = TextEditingController();
+    final nouveau = TextEditingController();
+    final formulaire = GlobalKey<FormState>();
+    String? erreur;
+    var occupe = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: t.rtl ? TextDirection.rtl : TextDirection.ltr,
+        child: StatefulBuilder(
+          builder: (ctx, majDialogue) => AlertDialog(
+            title: Text(t('compte_changer_mdp')),
+            content: SingleChildScrollView(
+              child: Form(
+                key: formulaire,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    if (erreur != null) MessageErreur(erreur!),
+                    ChampMotDePasse(
+                      controleur: ancien,
+                      textes: t,
+                      libelle: t('compte_ancien'),
+                      actionClavier: TextInputAction.next,
+                      validateur: (v) => (v == null || v.isEmpty) ? t('compte_err_obligatoire') : null,
+                    ),
+                    const SizedBox(height: 12),
+                    ChampMotDePasse(controleur: nouveau, textes: t, libelle: t('compte_nouveau'), nouveau: true),
+                    Padding(padding: const EdgeInsets.only(top: 6), child: Text(t('compte_mdp_aide'), style: Theme.of(ctx).textTheme.bodySmall)),
+                  ],
+                ),
+              ),
+            ),
+            actions: <Widget>[
+              TextButton(onPressed: occupe ? null : () => Navigator.of(ctx).pop(false), child: Text(t('compte_annuler'))),
+              FilledButton(
+                onPressed: occupe
+                    ? null
+                    : () async {
+                        if (!(formulaire.currentState?.validate() ?? false)) return;
+                        majDialogue(() {
+                          occupe = true;
+                          erreur = null;
+                        });
+                        try {
+                          await widget.gestionnaire.changerMotDePasse(ancien: ancien.text, nouveau: nouveau.text);
+                          if (ctx.mounted) Navigator.of(ctx).pop(true);
+                        } on ErreurCompte catch (e) {
+                          majDialogue(() {
+                            occupe = false;
+                            erreur = t(cleErreurCompte(e.code));
+                          });
+                        }
+                      },
+                child: Text(t('compte_valider')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    ancien.dispose();
+    nouveau.dispose();
+    if (ok == true && mounted) _message(t('compte_mdp_change'));
+  }
+
+  Future<void> _supprimer() async {
+    final t = widget.textes;
+    final mdp = TextEditingController();
+    final formulaire = GlobalKey<FormState>();
+    String? erreur;
+    var occupe = false;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Directionality(
+        textDirection: t.rtl ? TextDirection.rtl : TextDirection.ltr,
+        child: StatefulBuilder(
+          builder: (ctx, majDialogue) => AlertDialog(
+            title: Text(t('compte_supprimer')),
+            content: SingleChildScrollView(
+              child: Form(
+                key: formulaire,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    Text(t('compte_supprimer_avertissement')),
+                    const SizedBox(height: 12),
+                    Text(t('compte_supprimer_confirmer')),
+                    const SizedBox(height: 12),
+                    if (erreur != null) MessageErreur(erreur!),
+                    ChampMotDePasse(
+                      controleur: mdp,
+                      textes: t,
+                      libelle: t('compte_mot_de_passe'),
+                      validateur: (v) => (v == null || v.isEmpty) ? t('compte_err_obligatoire') : null,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: <Widget>[
+              TextButton(onPressed: occupe ? null : () => Navigator.of(ctx).pop(false), child: Text(t('compte_annuler'))),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error, foregroundColor: Theme.of(ctx).colorScheme.onError),
+                onPressed: occupe
+                    ? null
+                    : () async {
+                        if (!(formulaire.currentState?.validate() ?? false)) return;
+                        majDialogue(() {
+                          occupe = true;
+                          erreur = null;
+                        });
+                        try {
+                          await widget.gestionnaire.supprimerCompte(motDePasse: mdp.text);
+                          if (ctx.mounted) Navigator.of(ctx).pop(true);
+                        } on ErreurCompte catch (e) {
+                          majDialogue(() {
+                            occupe = false;
+                            erreur = t(cleErreurCompte(e.code));
+                          });
+                        }
+                      },
+                child: Text(t('compte_supprimer')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    mdp.dispose();
+    if (ok == true && mounted) {
+      _message(t('compte_compte_supprime'));
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.textes;
+    return Directionality(
+      textDirection: t.rtl ? TextDirection.rtl : TextDirection.ltr,
+      child: Scaffold(
+        appBar: AppBar(title: Text(t('compte_titre_compte'))),
+        body: SafeArea(
+          child: ListenableBuilder(
+            listenable: widget.gestionnaire,
+            builder: (context, _) {
+              final compte = widget.gestionnaire.compte;
+              if (compte == null) {
+                // La session n'existe plus (le serveur ne la reconnaît plus) : rien à gérer ici.
+                return Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      MessageErreur(t('compte_err_non_connecte')),
+                      FilledButton(onPressed: () => Navigator.of(context).pop(), child: Text(t('compte_fermer'))),
+                    ],
+                  ),
+                );
+              }
+              return ListView(
+                padding: const EdgeInsets.all(20),
+                children: <Widget>[
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.account_circle, size: 40),
+                      title: Text(compte.nom, style: Theme.of(context).textTheme.titleMedium),
+                      subtitle: Text('${t('compte_connecte_en')}\n${compte.email}'),
+                      isThreeLine: true,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(onPressed: _changerMotDePasse, icon: const Icon(Icons.password), label: Text(t('compte_changer_mdp'))),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(onPressed: _deconnecter, icon: const Icon(Icons.logout), label: Text(t('compte_deconnecter'))),
+                  const SizedBox(height: 32),
+                  TextButton.icon(
+                    onPressed: _supprimer,
+                    style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(t('compte_supprimer')),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ),
+    );
+  }
+}

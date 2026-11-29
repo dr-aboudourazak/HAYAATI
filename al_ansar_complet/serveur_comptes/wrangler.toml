@@ -1,0 +1,25 @@
+name = "hayaati-comptes"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# Adresse publique en workers.dev (celle que l'application utilise). Les "preview URLs" (adresses de test par version) sont coupees :
+# elles donneraient acces a la meme base par d'autres adresses, sans utilite ici.
+# Ces deux lignes doivent rester AVANT la premiere section [...].
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hayaati-comptes"
+# Remplacer par l'identifiant affiche par : wrangler d1 create hayaati-comptes
+database_id = "local-test"
+
+# Envoi des e-mails (mot de passe oublie) : service Cloudflare Email Service. Il faut un domaine configure pour l'envoi dans Cloudflare
+# (voir GUIDE_DEPLOIEMENT.md, section 6). Tant que ce n'est pas fait, le serveur repond quand meme 202 mais aucun e-mail ne part.
+[[send_email]]
+name = "EMAIL"
+
+[vars]
+# Adresse d'expedition : doit appartenir au domaine configure pour l'envoi. A remplacer.
+EMAIL_FROM = "no-reply@REMPLACER-PAR-VOTRE-DOMAINE"
+EMAIL_NOM = "HAYAATI"

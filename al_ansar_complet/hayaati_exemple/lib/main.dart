@@ -6,10 +6,13 @@ import 'package:al_ansar/al_ansar.dart' as ansar;
 import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:hayaati_compte/hayaati_compte.dart' as compte;
 import 'package:hayaati_coran/hayaati_coran.dart' as coran;
 import 'package:hayaati_ui/hayaati_ui.dart' as ui;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'accueil.dart';
+import 'config_comptes.dart';
 import 'lecteur_youtube.dart';
 
 /// Application d'exemple en Flutter pur : les mêmes modules que HAYAATI (Al Ansâr, Madrassa, Le Coran), sans Flet ni
@@ -39,6 +42,19 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
   Object? _etatCoran;
   Object? _erreur;
 
+  /// Les comptes : visiteur par défaut. Sans adresse de serveur (config_comptes.dart), ou avec une adresse refusée (pas en https), la
+  /// connexion répond « service non configuré » et tout le reste fonctionne.
+  late final compte.GestionnaireCompte _compte = compte.GestionnaireCompte(service: _creerServiceComptes(), stockage: compte.StockageSessionSecurise());
+
+  static compte.ServiceComptes _creerServiceComptes() {
+    if (urlComptes.isEmpty) return const compte.ServiceComptesIndisponible();
+    try {
+      return compte.ServiceComptesHttp(base: Uri.parse(urlComptes));
+    } catch (_) {
+      return const compte.ServiceComptesIndisponible();
+    }
+  }
+
   /// Préférences de l'écran Prière (alarmes par prière, présentation liste ou rosace), enregistrées dans priere_prefs.json.
   /// Le suivi des prières (cochées ou non) appartient à Mouhasabah : l'écran Prière ne l'écrit pas.
   Map<String, dynamic> _prefsPriere = <String, dynamic>{};
@@ -58,12 +74,18 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
     super.initState();
     _chargerApparence();
     _charger();
+    unawaited(_compte.demarrer());
+    // Les réglages de la prière servent aussi à l'accueil (prochaine prière, grandes dates) : on les lit dès le départ.
+    unawaited(_chargerPrefsPriere().then((_) {
+      if (mounted) setState(() {});
+    }));
     if (widget.ecouterLiens) _ecouterLiens();
   }
 
   @override
   void dispose() {
     _abonnementLiens?.cancel();
+    _compte.dispose();
     _apparence.dispose();
     super.dispose();
   }
@@ -296,9 +318,20 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
       builder: (_) => ansar.ModulePriere(
         t: ansar.Textes(langue),
         lieuParDefaut: const ansar.LieuPriere(latitude: 10.86, longitude: 0.20, nom: 'Dapaong', decalageUtc: 0),
+        reglages: ansar.ReglagesPriere.depuisJson(_prefsPriere['reglages']),
         alarmes: ansar.ReglagesAlarmes.depuisJson(_prefsPriere['alarmes']),
         surAlarmes: (alarmes) {
           _prefsPriere['alarmes'] = alarmes.toJson();
+          _enregistrerPrefsPriere();
+        },
+        surReglages: (reglages) {
+          _prefsPriere['reglages'] = reglages.toJson();
+          _enregistrerPrefsPriere();
+        },
+        moteurNotifications: ansar.MoteurNotificationLocale(),
+        notificationsDatesActives: (_prefsPriere['notif_dates'] as bool?) ?? true,
+        surNotificationsDates: (actives) {
+          _prefsPriere['notif_dates'] = actives;
           _enregistrerPrefsPriere();
         },
         styleInitial: ansar.StyleEcranPriere.depuisNom(_prefsPriere['style'] as String?),
@@ -313,6 +346,17 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
       ),
     ));
   }
+
+  /// Un libellé de module dans la langue choisie (clés accueil_mod_* des textes d'Al Ansâr).
+  String _mod(String cle) => ansar.Textes(_langue)(cle);
+
+  Future<void> _ouvrirConnexion(BuildContext contexte) => Navigator.of(contexte).push(MaterialPageRoute<bool>(
+        builder: (_) => compte.EcranConnexion(gestionnaire: _compte, textes: compte.TextesCompte(_langue)),
+      ));
+
+  Future<void> _ouvrirCompte(BuildContext contexte) => Navigator.of(contexte).push(MaterialPageRoute<void>(
+        builder: (_) => compte.EcranCompte(gestionnaire: _compte, textes: compte.TextesCompte(_langue)),
+      ));
 
   void _ouvrirCoran(BuildContext contexte) {
     Navigator.of(contexte).push(MaterialPageRoute<void>(
@@ -352,6 +396,18 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
         'HAYAATI · exemple',
         avecIcone: true,
         actions: [
+          ListenableBuilder(
+            listenable: _compte,
+            builder: (context, _) {
+              final connecte = _compte.etat == compte.EtatCompte.connecte;
+              final textes = compte.TextesCompte(_langue);
+              return IconButton(
+                tooltip: connecte ? textes('compte_titre_compte') : textes('compte_titre_connexion'),
+                icon: Icon(connecte ? Icons.account_circle : Icons.account_circle_outlined),
+                onPressed: () => connecte ? _ouvrirCompte(contexte) : _ouvrirConnexion(contexte),
+              );
+            },
+          ),
           IconButton(
             tooltip: 'Apparence',
             icon: const Icon(Icons.palette_outlined),
@@ -377,21 +433,20 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
             )
           : dic == null
               ? const Center(child: CircularProgressIndicator())
-              : ListView(
-                  padding: const EdgeInsets.all(16),
-                  children: [
-                    _Tuile(icone: Icons.explore, titre: 'Al Ansâr', onTap: () => _ouvrirAlAnsar(contexte)),
-                    _Tuile(icone: Icons.school, titre: 'Madrassa (ouvert directement)', onTap: () => _ouvrirAlAnsar(contexte, ecranInitial: 'madrassa')),
-                    _Tuile(icone: Icons.menu_book, titre: 'Le Coran', onTap: () => _ouvrirCoran(contexte)),
-                    _Tuile(icone: Icons.schedule, titre: 'Prière et Qibla', onTap: () => _ouvrirPriere(contexte)),
-                    _Tuile(icone: Icons.link, titre: 'Ouvrir une publication par lien', onTap: () => _collerLien(contexte)),
-                    const Padding(
-                      padding: EdgeInsets.only(top: 16),
-                      child: Text(
-                        'Mêmes modules que dans HAYAATI, sans Flet ni Python : flutter run, puis « r » pour recharger à chaud.',
-                        style: TextStyle(fontSize: 12),
-                      ),
-                    ),
+              : AccueilHayaati(
+                  t: ansar.Textes(_langue),
+                  gestionnaire: _compte,
+                  lieu: const ansar.LieuPriere(latitude: 10.86, longitude: 0.20, nom: 'Dapaong', decalageUtc: 0),
+                  reglages: ansar.ReglagesPriere.depuisJson(_prefsPriere['reglages']),
+                  surConnexion: () => _ouvrirConnexion(contexte),
+                  surCompte: () => _ouvrirCompte(contexte),
+                  surPriere: () => _ouvrirPriere(contexte),
+                  raccourcis: [
+                    _Tuile(icone: Icons.explore, titre: _mod('accueil_mod_alansar'), onTap: () => _ouvrirAlAnsar(contexte)),
+                    _Tuile(icone: Icons.school, titre: _mod('accueil_mod_madrassa'), onTap: () => _ouvrirAlAnsar(contexte, ecranInitial: 'madrassa')),
+                    _Tuile(icone: Icons.menu_book, titre: _mod('accueil_mod_coran'), onTap: () => _ouvrirCoran(contexte)),
+                    _Tuile(icone: Icons.schedule, titre: _mod('accueil_mod_priere'), onTap: () => _ouvrirPriere(contexte)),
+                    _Tuile(icone: Icons.link, titre: _mod('accueil_mod_lien'), onTap: () => _collerLien(contexte)),
                   ],
                 ),
     );

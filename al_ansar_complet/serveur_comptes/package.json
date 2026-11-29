@@ -1,0 +1,16 @@
+{
+  "name": "hayaati-comptes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serveur de comptes HAYAATI (Cloudflare Worker + D1)",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --local --port 8799",
+    "base-locale": "wrangler d1 execute hayaati-comptes --local --file=schema.sql",
+    "deploy": "wrangler deploy",
+    "test": "node test_reinit.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.168.0"
+  }
+}

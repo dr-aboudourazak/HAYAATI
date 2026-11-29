@@ -4,7 +4,7 @@ version: 0.1.0
 publish_to: none
 
 environment:
-  sdk: ">=3.3.0 <4.0.0"
+  sdk: '>=3.3.0 <4.0.0'
   flutter: ">=3.19.0"
 
 dependencies:
@@ -16,6 +16,8 @@ dependencies:
     path: ../hayaati_coran
   hayaati_ui:
     path: ../hayaati_ui
+  hayaati_compte:
+    path: ../hayaati_compte
   path_provider: ^2.1.0
   # Partage et réception de liens : branchés ici, côté hôte ; le module Al Ansâr reste sans ces dépendances.
   share_plus: 13.3.1

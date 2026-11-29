@@ -1344,6 +1344,432 @@
    "en": "Test alarm scheduled in 10 seconds.",
    "ar": "تمت جدولة تنبيه تجريبي بعد 10 ثوانٍ.",
    "ha": "An tsara fadakarwar gwaji cikin sakan 10."
+  },
+  "priere_reglages_titre": {
+   "fr": "Réglages de la prière",
+   "en": "Prayer settings",
+   "ar": "إعدادات الصلاة",
+   "ha": "Saitunan sallah"
+  },
+  "priere_reglages_note": {
+   "fr": "Un changement recalcule les horaires et reprogramme les alarmes.",
+   "en": "A change recalculates the times and reschedules the alarms.",
+   "ar": "أي تغيير يعيد حساب المواقيت ويجدد جدولة المنبهات.",
+   "ha": "Duk canji zai sake lissafa lokutan kuma ya sake tsara fadakarwa."
+  },
+  "priere_reglages_methode": {
+   "fr": "Méthode de calcul",
+   "en": "Calculation method",
+   "ar": "طريقة الحساب",
+   "ha": "Hanyar lissafi"
+  },
+  "priere_reglages_asr": {
+   "fr": "École pour l'Asr",
+   "en": "Asr school",
+   "ar": "المذهب في العصر",
+   "ha": "Mazhaba don La'asar"
+  },
+  "priere_asr_standard": {
+   "fr": "Standard (chaféite, malikite, hanbalite)",
+   "en": "Standard (Shafi'i, Maliki, Hanbali)",
+   "ar": "المعيار (الشافعي والمالكي والحنبلي)",
+   "ha": "Na yau da kullum (Shafi'i, Maliki, Hanbali)"
+  },
+  "priere_asr_hanafite": {
+   "fr": "Hanafite",
+   "en": "Hanafi",
+   "ar": "الحنفي",
+   "ha": "Hanafi"
+  },
+  "priere_reglages_son": {
+   "fr": "Adhan",
+   "en": "Adhan",
+   "ar": "الأذان",
+   "ha": "Kiran sallah"
+  },
+  "priere_son_auto": {
+   "fr": "Automatique (adhan de Fajr pour Fajr)",
+   "en": "Automatic (Fajr adhan for Fajr)",
+   "ar": "تلقائي (أذان الفجر للفجر)",
+   "ha": "Kai tsaye (kiran Asuba don Asuba)"
+  },
+  "priere_son_adhan": {
+   "fr": "Adhan standard pour toutes les prières",
+   "en": "Standard adhan for all prayers",
+   "ar": "الأذان العادي لكل الصلوات",
+   "ha": "Kiran sallah na yau da kullum ga dukkan sallolin"
+  },
+  "priere_son_fajr": {
+   "fr": "Adhan de Fajr pour toutes les prières",
+   "en": "Fajr adhan for all prayers",
+   "ar": "أذان الفجر لكل الصلوات",
+   "ha": "Kiran Asuba ga dukkan sallolin"
+  },
+  "priere_reglages_volume": {
+   "fr": "Volume de l'adhan",
+   "en": "Adhan volume",
+   "ar": "مستوى صوت الأذان",
+   "ha": "Ƙarar kiran sallah"
+  },
+  "priere_reglages_fermer": {
+   "fr": "Fermer",
+   "en": "Close",
+   "ar": "إغلاق",
+   "ha": "Rufe"
+  },
+  "suffixe_hegire": {
+   "fr": "H",
+   "en": "AH",
+   "ar": "هـ",
+   "ha": "H"
+  },
+  "mois_heg_1": {
+   "fr": "Mouharram",
+   "en": "Muharram",
+   "ar": "محرم",
+   "ha": "Muharram"
+  },
+  "mois_heg_2": {
+   "fr": "Safar",
+   "en": "Safar",
+   "ar": "صفر",
+   "ha": "Safar"
+  },
+  "mois_heg_3": {
+   "fr": "Rabi' al-awwal",
+   "en": "Rabi' al-Awwal",
+   "ar": "ربيع الأول",
+   "ha": "Rabi'ul Awwal"
+  },
+  "mois_heg_4": {
+   "fr": "Rabi' ath-thani",
+   "en": "Rabi' al-Thani",
+   "ar": "ربيع الآخر",
+   "ha": "Rabi'ul Akhir"
+  },
+  "mois_heg_5": {
+   "fr": "Joumada al-oula",
+   "en": "Jumada al-Awwal",
+   "ar": "جمادى الأولى",
+   "ha": "Jumada ul Ula"
+  },
+  "mois_heg_6": {
+   "fr": "Joumada ath-thania",
+   "en": "Jumada al-Thani",
+   "ar": "جمادى الآخرة",
+   "ha": "Jumada ul Akhir"
+  },
+  "mois_heg_7": {
+   "fr": "Rajab",
+   "en": "Rajab",
+   "ar": "رجب",
+   "ha": "Rajab"
+  },
+  "mois_heg_8": {
+   "fr": "Chaabane",
+   "en": "Sha'ban",
+   "ar": "شعبان",
+   "ha": "Sha'aban"
+  },
+  "mois_heg_9": {
+   "fr": "Ramadan",
+   "en": "Ramadan",
+   "ar": "رمضان",
+   "ha": "Ramadan"
+  },
+  "mois_heg_10": {
+   "fr": "Chawwal",
+   "en": "Shawwal",
+   "ar": "شوال",
+   "ha": "Shawwal"
+  },
+  "mois_heg_11": {
+   "fr": "Dhou al-qi'da",
+   "en": "Dhu al-Qi'dah",
+   "ar": "ذو القعدة",
+   "ha": "Zulkida"
+  },
+  "mois_heg_12": {
+   "fr": "Dhou al-hijja",
+   "en": "Dhu al-Hijjah",
+   "ar": "ذو الحجة",
+   "ha": "Zulhijja"
+  },
+  "mois_greg_1": {
+   "fr": "janvier",
+   "en": "January",
+   "ar": "يناير",
+   "ha": "Janairu"
+  },
+  "mois_greg_2": {
+   "fr": "février",
+   "en": "February",
+   "ar": "فبراير",
+   "ha": "Fabrairu"
+  },
+  "mois_greg_3": {
+   "fr": "mars",
+   "en": "March",
+   "ar": "مارس",
+   "ha": "Maris"
+  },
+  "mois_greg_4": {
+   "fr": "avril",
+   "en": "April",
+   "ar": "أبريل",
+   "ha": "Afrilu"
+  },
+  "mois_greg_5": {
+   "fr": "mai",
+   "en": "May",
+   "ar": "مايو",
+   "ha": "Mayu"
+  },
+  "mois_greg_6": {
+   "fr": "juin",
+   "en": "June",
+   "ar": "يونيو",
+   "ha": "Yuni"
+  },
+  "mois_greg_7": {
+   "fr": "juillet",
+   "en": "July",
+   "ar": "يوليو",
+   "ha": "Yuli"
+  },
+  "mois_greg_8": {
+   "fr": "août",
+   "en": "August",
+   "ar": "أغسطس",
+   "ha": "Agusta"
+  },
+  "mois_greg_9": {
+   "fr": "septembre",
+   "en": "September",
+   "ar": "سبتمبر",
+   "ha": "Satumba"
+  },
+  "mois_greg_10": {
+   "fr": "octobre",
+   "en": "October",
+   "ar": "أكتوبر",
+   "ha": "Oktoba"
+  },
+  "mois_greg_11": {
+   "fr": "novembre",
+   "en": "November",
+   "ar": "نوفمبر",
+   "ha": "Nuwamba"
+  },
+  "mois_greg_12": {
+   "fr": "décembre",
+   "en": "December",
+   "ar": "ديسمبر",
+   "ha": "Disamba"
+  },
+  "jour_sem_1": {
+   "fr": "Lundi",
+   "en": "Monday",
+   "ar": "الاثنين",
+   "ha": "Litinin"
+  },
+  "jour_sem_2": {
+   "fr": "Mardi",
+   "en": "Tuesday",
+   "ar": "الثلاثاء",
+   "ha": "Talata"
+  },
+  "jour_sem_3": {
+   "fr": "Mercredi",
+   "en": "Wednesday",
+   "ar": "الأربعاء",
+   "ha": "Laraba"
+  },
+  "jour_sem_4": {
+   "fr": "Jeudi",
+   "en": "Thursday",
+   "ar": "الخميس",
+   "ha": "Alhamis"
+  },
+  "jour_sem_5": {
+   "fr": "Vendredi",
+   "en": "Friday",
+   "ar": "الجمعة",
+   "ha": "Jumma'a"
+  },
+  "jour_sem_6": {
+   "fr": "Samedi",
+   "en": "Saturday",
+   "ar": "السبت",
+   "ha": "Asabar"
+  },
+  "jour_sem_7": {
+   "fr": "Dimanche",
+   "en": "Sunday",
+   "ar": "الأحد",
+   "ha": "Lahadi"
+  },
+  "priere_methode_mwl": {
+   "fr": "Ligue islamique mondiale",
+   "en": "Muslim World League",
+   "ar": "رابطة العالم الإسلامي",
+   "ha": "Ƙungiyar Musulmi ta Duniya"
+  },
+  "priere_methode_isna": {
+   "fr": "Société islamique d'Amérique du Nord (ISNA)",
+   "en": "Islamic Society of North America (ISNA)",
+   "ar": "الجمعية الإسلامية لأمريكا الشمالية",
+   "ha": "Ƙungiyar Musulunci ta Arewacin Amurka (ISNA)"
+  },
+  "priere_methode_egypt": {
+   "fr": "Autorité générale égyptienne",
+   "en": "Egyptian General Authority",
+   "ar": "الهيئة المصرية العامة للمساحة",
+   "ha": "Hukumar Masar ta Kasa"
+  },
+  "priere_methode_karachi": {
+   "fr": "Université des sciences islamiques de Karachi",
+   "en": "University of Islamic Sciences, Karachi",
+   "ar": "جامعة العلوم الإسلامية بكراتشي",
+   "ha": "Jami'ar Ilimin Musulunci, Karachi"
+  },
+  "priere_methode_umm_al_qura": {
+   "fr": "Umm al-Qura (La Mecque)",
+   "en": "Umm Al-Qura (Makkah)",
+   "ar": "أم القرى (مكة المكرمة)",
+   "ha": "Umm al-Qura (Makka)"
+  },
+  "priere_methode_gulf": {
+   "fr": "Région du Golfe",
+   "en": "Gulf Region",
+   "ar": "منطقة الخليج",
+   "ha": "Yankin Tekun Fasha"
+  },
+  "notif_date_titre_veille": {
+   "fr": "Demain, selon le calendrier calculé",
+   "en": "Tomorrow, per the calculated calendar",
+   "ar": "غدًا، حسب التقويم المحسوب",
+   "ha": "Gobe, bisa ga kalandar da aka lissafa"
+  },
+  "notif_date_titre_jour": {
+   "fr": "Aujourd'hui, selon le calendrier calculé",
+   "en": "Today, per the calculated calendar",
+   "ar": "اليوم، حسب التقويم المحسوب",
+   "ha": "Yau, bisa ga kalandar da aka lissafa"
+  },
+  "priere_reglages_dates": {
+   "fr": "Notifications des grandes dates",
+   "en": "Notifications for major dates",
+   "ar": "إشعارات المناسبات الكبرى",
+   "ha": "Sanarwar manyan ranaku"
+  },
+  "priere_reglages_dates_note": {
+   "fr": "Nouvel an hégirien, Achoura, Ramadan, nuits impaires, Aïds, Arafa, jours blancs. Dates calculées : le jour réel peut varier d'un jour selon l'annonce locale.",
+   "en": "Hijri new year, Ashura, Ramadan, odd nights, Eids, Arafah, white days. Calculated dates: the real day may differ by one day depending on the local announcement.",
+   "ar": "رأس السنة الهجرية، عاشوراء، رمضان، الليالي الوترية، العيدان، عرفة، الأيام البيض. التواريخ محسوبة وقد يختلف اليوم الفعلي بيوم حسب الإعلان المحلي.",
+   "ha": "Sabuwar shekarar Hijira, Ashura, Ramadan, darare marasa biyu, sallolin Idi, Arfa, fararen kwanaki. An lissafa kwanakin: ainihin ranar na iya bambanta da rana ɗaya gwargwadon sanarwar gida."
+  },
+  "accueil_bienvenue": {
+   "fr": "Assalamu alaykum",
+   "en": "Assalamu alaykum",
+   "ar": "السلام عليكم",
+   "ha": "Assalamu alaikum"
+  },
+  "accueil_bonjour_nom": {
+   "fr": "Assalamu alaykum, {nom}",
+   "en": "Assalamu alaykum, {nom}",
+   "ar": "السلام عليكم، {nom}",
+   "ha": "Assalamu alaikum, {nom}"
+  },
+  "accueil_visiteur_info": {
+   "fr": "Vous utilisez HAYAATI sans compte : tout reste sur ce téléphone.",
+   "en": "You are using HAYAATI without an account: everything stays on this phone.",
+   "ar": "تستخدم حياتي بدون حساب: كل شيء يبقى على هذا الهاتف.",
+   "ha": "Kana amfani da HAYAATI ba tare da asusu ba: komai yana nan a wannan wayar."
+  },
+  "accueil_se_connecter": {
+   "fr": "Se connecter ou créer un compte",
+   "en": "Sign in or create an account",
+   "ar": "تسجيل الدخول أو إنشاء حساب",
+   "ha": "Shiga ko buɗe asusu"
+  },
+  "accueil_mon_espace": {
+   "fr": "Mon compte",
+   "en": "My account",
+   "ar": "حسابي",
+   "ha": "Asusuna"
+  },
+  "accueil_prochaine_priere": {
+   "fr": "Prochaine prière",
+   "en": "Next prayer",
+   "ar": "الصلاة القادمة",
+   "ha": "Sallah ta gaba"
+  },
+  "accueil_pour_ville": {
+   "fr": "pour {ville}",
+   "en": "for {ville}",
+   "ar": "لمدينة {ville}",
+   "ha": "na {ville}"
+  },
+  "accueil_pas_de_priere": {
+   "fr": "Horaires indisponibles pour ce lieu.",
+   "en": "Times unavailable for this place.",
+   "ar": "المواقيت غير متاحة لهذا المكان.",
+   "ha": "Lokutan ba su samuwa ga wannan wuri."
+  },
+  "accueil_ouvrir_priere": {
+   "fr": "Voir la prière et la Qibla",
+   "en": "Open prayer and Qibla",
+   "ar": "عرض الصلاة والقبلة",
+   "ha": "Duba sallah da Alƙibla"
+  },
+  "accueil_grandes_dates": {
+   "fr": "Grandes dates à venir",
+   "en": "Upcoming major dates",
+   "ar": "المناسبات الكبرى القادمة",
+   "ha": "Manyan ranaku masu zuwa"
+  },
+  "accueil_aucune_date": {
+   "fr": "Aucune grande date dans les prochains mois.",
+   "en": "No major date in the coming months.",
+   "ar": "لا توجد مناسبة كبرى في الأشهر القادمة.",
+   "ha": "Babu manyan ranaku a watanni masu zuwa."
+  },
+  "accueil_modules": {
+   "fr": "Mes modules",
+   "en": "My modules",
+   "ar": "وحداتي",
+   "ha": "Sassana"
+  },
+  "accueil_mod_alansar": {
+   "fr": "Al Ansâr",
+   "en": "Al Ansâr",
+   "ar": "الأنصار",
+   "ha": "Al Ansâr"
+  },
+  "accueil_mod_madrassa": {
+   "fr": "Madrassa",
+   "en": "Madrassa",
+   "ar": "المدرسة",
+   "ha": "Madrasa"
+  },
+  "accueil_mod_coran": {
+   "fr": "Le Coran",
+   "en": "The Quran",
+   "ar": "القرآن الكريم",
+   "ha": "Alƙur'ani"
+  },
+  "accueil_mod_priere": {
+   "fr": "Prière et Qibla",
+   "en": "Prayer and Qibla",
+   "ar": "الصلاة والقبلة",
+   "ha": "Sallah da Alƙibla"
+  },
+  "accueil_mod_lien": {
+   "fr": "Ouvrir une publication par lien",
+   "en": "Open a publication from a link",
+   "ar": "فتح منشور من رابط",
+   "ha": "Buɗe wallafa daga hanyar haɗi"
   }
  }
 }

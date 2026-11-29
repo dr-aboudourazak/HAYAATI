@@ -64,6 +64,31 @@ class ReglagesPriere {
 
   /// Durée avant l'heure d'une prière non cochée pendant laquelle elle est « imminente ».
   final int fenetreRappelMinutes;
+
+  /// Copie où seuls la méthode de calcul et l'école de l'Asr changent (les deux réglages que la personne fait elle-même).
+  ReglagesPriere copieAvec({MethodeCalcul? methode, EcoleAsr? ecoleAsr}) => ReglagesPriere(
+        methode: methode ?? this.methode,
+        ecoleAsr: ecoleAsr ?? this.ecoleAsr,
+        precaution: precaution,
+        regleHautesLatitudes: regleHautesLatitudes,
+        ajustementLunaireJours: ajustementLunaireJours,
+        fenetreRappelMinutes: fenetreRappelMinutes,
+      );
+
+  /// Ce que l'hôte enregistre : la clé de la méthode et le nom de l'école de l'Asr.
+  Map<String, Object> toJson() => <String, Object>{'methode': methode.cle, 'ecole_asr': ecoleAsr.name};
+
+  /// Relit des réglages enregistrés par-dessus [base]. Une clé inconnue, absente ou abîmée laisse la valeur de [base] : un fichier
+  /// abîmé ne doit jamais empêcher le calcul des horaires.
+  static ReglagesPriere depuisJson(Object? json, {ReglagesPriere base = const ReglagesPriere()}) {
+    if (json is! Map) return base;
+    final cle = json['methode'];
+    final ecole = json['ecole_asr'];
+    return base.copieAvec(
+      methode: cle is String ? MethodeCalcul.depuisCle(cle) : null,
+      ecoleAsr: ecole is String ? EcoleAsr.depuisDoctrine(ecole) : null,
+    );
+  }
 }
 
 /// Tout ce que l'hôte transmet à la fonctionnalité Prière.
@@ -85,15 +110,15 @@ class PriereHote {
 
 /// La présentation de l'écran Prière, au choix de la personne.
 enum StyleEcranPriere {
-  /// Boussole, puis la liste des prières avec leur heure et leur alarme.
-  liste,
+  /// La rosace : la boussole au centre, six branches (cinq prières et le lever du soleil) reliées par des tiges. Présentation par défaut.
+  rosace,
 
-  /// La rosace : la boussole au centre, six branches (cinq prières et le lever du soleil) reliées par des cônes.
-  rosace;
+  /// Boussole, puis la liste des prières avec leur heure et leur alarme.
+  liste;
 
   /// Nom enregistré par l'hôte.
   String get nomStocke => name;
 
-  /// Relit un nom enregistré ; toute valeur inconnue ou absente donne [liste].
-  static StyleEcranPriere depuisNom(String? nom) => nom == 'rosace' ? StyleEcranPriere.rosace : StyleEcranPriere.liste;
+  /// Relit un nom enregistré ; toute valeur inconnue ou absente donne [rosace] (la liste doit avoir été choisie).
+  static StyleEcranPriere depuisNom(String? nom) => nom == 'liste' ? StyleEcranPriere.liste : StyleEcranPriere.rosace;
 }

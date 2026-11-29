@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:hayaati_ui/hayaati_ui.dart' show CharteHayaati;
@@ -14,14 +15,15 @@ import 'suivi_cap.dart';
 ///
 /// Au centre, la boussole (disque, étoile, lettres des points cardinaux) avec l'heure exacte en direct ; autour, six branches à 0°, 60°…
 /// 300° : Fajr, le lever du soleil, Dhuhr, Asr, Maghrib, Isha. Chaque branche est un cercle (nom, heure, haut-parleur) relié à la boussole
-/// par un cône dégradé. Toucher un cercle active ou coupe l'alarme de cette prière : cône et cercle passent de la couleur terre cuite
+/// par une tige qui s'évase. Toucher un cercle active ou coupe l'alarme de cette prière : cône et cercle passent de la couleur terre cuite
 /// au gris. Le disque, l'aiguille et le cube de la Kaaba tournent d'un bloc avec le téléphone ; les branches restent fixes. La
 /// prochaine prière respire doucement. Quand on fait face à la Qibla, l'aiguille et un halo passent au vert et [surAlignement] est
 /// appelé une fois (la vibration).
 ///
-/// Les proportions viennent de l'ancienne page (cadran de 340, boussole de 150, branches en cercles reliés par des cônes), resserrées pour
-/// que le cube de la Kaaba ne chevauche plus un cercle quand l'aiguille pointe vers une branche : branches à 112 du centre, cercles de 64,
-/// cônes de 92 sur 38 de large, orbite de la Kaaba à 156, halo à 168. Le tout est mis à l'échelle de [taille].
+/// Les proportions (cadran de 340) laissent une vraie place aux raccords : disque de la boussole de 132 (rayon 66), branches à 116 du
+/// centre, cercles de 58 (bord intérieur à 87, bord extérieur à 145), donc 21 de longueur visible pour chaque tige ; orbite de la Kaaba à
+/// 156, halo à 168. Le tout est mis à l'échelle de [taille]. Tiges et cercles partent du même centre (taille / 2) et de la même fonction
+/// de position : ils ne peuvent pas se décaler l'un de l'autre.
 class RosacePriere extends StatefulWidget {
   const RosacePriere({
     super.key,
@@ -133,6 +135,7 @@ class _EtatRosacePriere extends State<RosacePriere> with SingleTickerProviderSta
                     Positioned.fill(
                       child: CustomPaint(
                         painter: _PeintreFondRosace(
+                          taille: widget.taille,
                           echelle: echelle,
                           couleursCones: couleursCones,
                           ornement: ch.ocre,
@@ -145,6 +148,7 @@ class _EtatRosacePriere extends State<RosacePriere> with SingleTickerProviderSta
                     Positioned.fill(
                       child: CustomPaint(
                         painter: _PeintreCompas(
+                          taille: widget.taille,
                           echelle: echelle,
                           qibla: qibla,
                           cap: _suivi.cap,
@@ -162,15 +166,15 @@ class _EtatRosacePriere extends State<RosacePriere> with SingleTickerProviderSta
                     for (final b in _branches) _branche(ch, b.$1, b.$2, echelle, pouls, prochaine == b.$1),
                     Center(
                       child: Container(
-                        width: 78 * echelle,
-                        height: 78 * echelle,
+                        width: 68 * echelle,
+                        height: 68 * echelle,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: ch.blanc,
                           border: Border.all(color: aligne ? ch.vertSucces : ch.ocre, width: 2),
                         ),
                         child: Center(
-                          child: HorlogeDirecte(couleurHeure: ch.texteFonce, couleurSecondes: ch.grisTexte, tailleHeure: 22 * echelle),
+                          child: HorlogeDirecte(couleurHeure: ch.texteFonce, couleurSecondes: ch.grisTexte, tailleHeure: 19 * echelle),
                         ),
                       ),
                     ),
@@ -200,8 +204,8 @@ class _EtatRosacePriere extends State<RosacePriere> with SingleTickerProviderSta
   Widget _branche(CharteHayaati ch, String cle, double angle, double echelle, double pouls, bool prochaine) {
     final t = widget.t;
     final actif = widget.alarmes[cle].actif;
-    final diametre = 64 * echelle;
-    final rayon = 112 * echelle;
+    final diametre = 58 * echelle;
+    final rayon = 116 * echelle;
     final a = angle * math.pi / 180.0;
     final cx = widget.taille / 2 + rayon * math.sin(a);
     final cy = widget.taille / 2 - rayon * math.cos(a);
@@ -219,7 +223,10 @@ class _EtatRosacePriere extends State<RosacePriere> with SingleTickerProviderSta
         label: '$nom $heure, ${actif ? t('priere_alarme_active') : t('priere_alarme_inactive')}',
         child: GestureDetector(
           onTap: () => widget.surBasculerAlarme(cle),
+          // StackFit.expand : sans cela, le Stack donne au Container des contraintes lâches, le cercle se réduit à la taille de son
+          // texte et se colle dans le coin haut-début de sa case (haut-droit en arabe) : c'est ce qui décalait les cercles des tiges.
           child: Stack(
+            fit: StackFit.expand,
             clipBehavior: Clip.none,
             children: <Widget>[
               Container(
@@ -262,9 +269,11 @@ Offset _point(Offset centre, double r, double degres) {
   return Offset(centre.dx + r * math.sin(a), centre.dy - r * math.cos(a));
 }
 
-/// Fond fixe : halo, ornements entre les branches et cônes dégradés vers les six cercles.
+/// Fond fixe : halo, ornements entre les branches et tiges de raccord vers les six cercles. Le centre vient de [taille], comme la
+/// position des cercles (même fonction [_point]) : tiges et cercles ne peuvent pas se décaler.
 class _PeintreFondRosace extends CustomPainter {
   const _PeintreFondRosace({
+    required this.taille,
     required this.echelle,
     required this.couleursCones,
     required this.ornement,
@@ -273,6 +282,7 @@ class _PeintreFondRosace extends CustomPainter {
     required this.pouls,
   });
 
+  final double taille;
   final double echelle;
   final List<Color> couleursCones;
   final Color ornement;
@@ -282,7 +292,7 @@ class _PeintreFondRosace extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final centre = Offset(size.width / 2, size.height / 2);
+    final centre = Offset(taille / 2, taille / 2);
     final s = echelle;
 
     // Halo : fin quand rien ne se passe, épais et qui respire quand on fait face à la Qibla.
@@ -295,54 +305,63 @@ class _PeintreFondRosace extends CustomPainter {
         ..strokeWidth = aligne ? 4 + 3 * pouls : 1.5,
     );
 
-    // Ornements : un pétale entre deux branches voisines.
+    // Ornements : un pétale entre deux branches voisines, dans l'espace libre entre le disque et le halo.
     final petale = Paint()
       ..color = ornement
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5;
     for (var i = 0; i < 6; i++) {
       final milieu = i * 60.0 + 30.0;
+      final debut = _point(centre, 74 * s, milieu);
+      final fin = _point(centre, 140 * s, milieu);
+      final gauche = _point(centre, 108 * s, milieu - 13);
+      final droite = _point(centre, 108 * s, milieu + 13);
       final trace = Path()
-        ..moveTo(_point(centre, 80 * s, milieu).dx, _point(centre, 80 * s, milieu).dy)
-        ..quadraticBezierTo(_point(centre, 116 * s, milieu - 13).dx, _point(centre, 116 * s, milieu - 13).dy, _point(centre, 142 * s, milieu).dx, _point(centre, 142 * s, milieu).dy)
-        ..quadraticBezierTo(_point(centre, 116 * s, milieu + 13).dx, _point(centre, 116 * s, milieu + 13).dy, _point(centre, 80 * s, milieu).dx, _point(centre, 80 * s, milieu).dy);
+        ..moveTo(debut.dx, debut.dy)
+        ..quadraticBezierTo(gauche.dx, gauche.dy, fin.dx, fin.dy)
+        ..quadraticBezierTo(droite.dx, droite.dy, debut.dx, debut.dy);
       canvas.drawPath(trace, petale);
     }
 
-    // Cônes : du centre vers chaque cercle, transparents au centre et pleins vers le cercle.
-    final longueur = 92 * s;
+    // Tiges : de dessous le disque (60) à dessous le cercle (92), donc seule la partie entre le bord du disque (66) et le bord du cercle
+    // (87) se voit. Elles s'évasent vers le cercle et se renforcent en s'en approchant (couleur pleine, sans passer par un noir
+    // transparent).
     for (var i = 0; i < 6; i++) {
       final angle = i * 60.0;
       final a = angle * math.pi / 180.0;
+      final perp = Offset(math.cos(a), math.sin(a)); // perpendiculaire à la direction de la branche
       final couleur = couleursCones[i];
-      final fin = _point(centre, longueur, angle);
-      final bord = Offset(math.cos(a), math.sin(a)); // perpendiculaire à la direction
-      final gauche = Offset(fin.dx - bord.dx * 19 * s, fin.dy - bord.dy * 19 * s);
-      final droite = Offset(fin.dx + bord.dx * 19 * s, fin.dy + bord.dy * 19 * s);
-      final bout = _point(centre, longueur + 13 * s, angle);
-      final cone = Path()
-        ..moveTo(centre.dx, centre.dy)
-        ..lineTo(gauche.dx, gauche.dy)
-        ..quadraticBezierTo(bout.dx, bout.dy, droite.dx, droite.dy)
+      final depart = _point(centre, 60 * s, angle);
+      final arrivee = _point(centre, 92 * s, angle);
+      final demiDepart = 6 * s;
+      final demiArrivee = 12 * s;
+      final tige = Path()
+        ..moveTo(depart.dx - perp.dx * demiDepart, depart.dy - perp.dy * demiDepart)
+        ..lineTo(arrivee.dx - perp.dx * demiArrivee, arrivee.dy - perp.dy * demiArrivee)
+        ..lineTo(arrivee.dx + perp.dx * demiArrivee, arrivee.dy + perp.dy * demiArrivee)
+        ..lineTo(depart.dx + perp.dx * demiDepart, depart.dy + perp.dy * demiDepart)
         ..close();
       final pinceau = Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.center,
-          end: Alignment(math.sin(a), -math.cos(a)),
-          colors: <Color>[Colors.transparent, couleur],
-        ).createShader(Rect.fromCircle(center: centre, radius: longueur + 13 * s));
-      canvas.drawPath(cone, pinceau);
+        ..style = PaintingStyle.fill
+        ..shader = ui.Gradient.linear(depart, arrivee, <Color>[couleur.withAlpha(90), couleur]);
+      canvas.drawPath(tige, pinceau);
     }
   }
 
   @override
   bool shouldRepaint(_PeintreFondRosace ancien) =>
-      ancien.echelle != echelle || ancien.aligne != aligne || ancien.pouls != pouls || ancien.halo != halo || ancien.couleursCones != couleursCones;
+      ancien.taille != taille ||
+      ancien.echelle != echelle ||
+      ancien.aligne != aligne ||
+      ancien.pouls != pouls ||
+      ancien.halo != halo ||
+      ancien.couleursCones != couleursCones;
 }
 
 /// Le bloc qui tourne : disque de la boussole (étoile à huit branches, lettres des points cardinaux), aiguille et cube de la Kaaba.
 class _PeintreCompas extends CustomPainter {
   const _PeintreCompas({
+    required this.taille,
     required this.echelle,
     required this.qibla,
     required this.cap,
@@ -356,6 +375,7 @@ class _PeintreCompas extends CustomPainter {
     required this.lettres,
   });
 
+  final double taille;
   final double echelle;
   final double qibla;
   final double? cap;
@@ -373,17 +393,17 @@ class _PeintreCompas extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = echelle;
-    final centre = Offset(size.width / 2, size.height / 2);
+    final centre = Offset(taille / 2, taille / 2);
     canvas.save();
     canvas.translate(centre.dx, centre.dy);
     canvas.rotate(-(cap ?? 0) * math.pi / 180.0);
     const origine = Offset.zero;
 
     // Disque.
-    canvas.drawCircle(origine, 75 * s, Paint()..color = fond);
+    canvas.drawCircle(origine, 66 * s, Paint()..color = fond);
     canvas.drawCircle(
       origine,
-      75 * s,
+      66 * s,
       Paint()
         ..color = contour
         ..style = PaintingStyle.stroke
@@ -391,7 +411,7 @@ class _PeintreCompas extends CustomPainter {
     );
     canvas.drawCircle(
       origine,
-      42 * s,
+      38 * s,
       Paint()
         ..color = trait
         ..style = PaintingStyle.stroke
@@ -403,25 +423,25 @@ class _PeintreCompas extends CustomPainter {
       ..color = trait
       ..strokeWidth = 1.2;
     for (var i = 0; i < 8; i++) {
-      final longueur = i.isEven ? 73 * s : 56 * s;
+      final longueur = i.isEven ? 64 * s : 50 * s;
       canvas.drawLine(origine, _point(origine, longueur, i * 45.0), fin);
     }
 
     // Repère du nord : petit triangle plein contre le bord.
     final triangle = Path()
-      ..moveTo(0, -(72 * s))
-      ..lineTo(-5 * s, -(60 * s))
-      ..lineTo(5 * s, -(60 * s))
+      ..moveTo(0, -(63 * s))
+      ..lineTo(-5 * s, -(52 * s))
+      ..lineTo(5 * s, -(52 * s))
       ..close();
     canvas.drawPath(triangle, Paint()..color = nord);
 
     // Lettres N, E, S, O : elles tournent avec le disque, comme sur une vraie rose des vents.
     for (var i = 0; i < 4; i++) {
-      _lettre(canvas, lettres[i], _point(origine, 56 * s, i * 90.0), i * 90.0, i == 0 ? nord : texte, 12 * s);
+      _lettre(canvas, lettres[i], _point(origine, 50 * s, i * 90.0), i * 90.0, i == 0 ? nord : texte, 11 * s);
     }
 
     // Aiguille : du bord du disque jusqu'au cube de la Kaaba, en orbite au-delà des cercles.
-    final base = _point(origine, 78 * s, qibla);
+    final base = _point(origine, 69 * s, qibla);
     final pointe = _point(origine, 146 * s, qibla);
     final a = qibla * math.pi / 180.0;
     final perp = Offset(math.cos(a), math.sin(a));
@@ -443,9 +463,9 @@ class _PeintreCompas extends CustomPainter {
     canvas.restore();
   }
 
-  void _lettre(Canvas canvas, String lettre, Offset position, double degres, Color couleur, double taille) {
+  void _lettre(Canvas canvas, String lettre, Offset position, double degres, Color couleur, double corps) {
     final peintre = TextPainter(
-      text: TextSpan(text: lettre, style: TextStyle(color: couleur, fontSize: taille, fontWeight: FontWeight.bold)),
+      text: TextSpan(text: lettre, style: TextStyle(color: couleur, fontSize: corps, fontWeight: FontWeight.bold)),
       textDirection: TextDirection.ltr,
     )..layout();
     canvas.save();
@@ -457,5 +477,10 @@ class _PeintreCompas extends CustomPainter {
 
   @override
   bool shouldRepaint(_PeintreCompas ancien) =>
-      ancien.echelle != echelle || ancien.qibla != qibla || ancien.cap != cap || ancien.aiguille != aiguille || ancien.contour != contour;
+      ancien.taille != taille ||
+      ancien.echelle != echelle ||
+      ancien.qibla != qibla ||
+      ancien.cap != cap ||
+      ancien.aiguille != aiguille ||
+      ancien.contour != contour;
 }
