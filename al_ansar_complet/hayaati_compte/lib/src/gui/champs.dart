@@ -12,7 +12,7 @@ String cleErreurCompte(CodeErreurCompte code) => switch (code) {
       CodeErreurCompte.identifiantsInvalides => 'compte_err_identifiants',
       CodeErreurCompte.nonConnecte => 'compte_err_non_connecte',
       CodeErreurCompte.tropDeTentatives => 'compte_err_trop_essais',
-      CodeErreurCompte.codeInvalide => 'compte_err_code',
+      CodeErreurCompte.compteDesactive => 'compte_err_desactive',
       CodeErreurCompte.reseau => 'compte_err_reseau',
       CodeErreurCompte.serveur => 'compte_err_serveur',
       CodeErreurCompte.serviceIndisponible => 'compte_err_indisponible',
@@ -94,6 +94,37 @@ class MessageErreur extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// « ou » puis le bouton « Continuer avec Google ». À utiliser seulement quand le service le propose ([GestionnaireCompte.googleDisponible]).
+///
+/// Avant la publication sur Google Play, ce bouton neutre devra être remplacé par le bouton officiel « Sign in with Google » : Google impose
+/// ses propres visuels pour sa marque.
+class SectionGoogle extends StatelessWidget {
+  const SectionGoogle({super.key, required this.textes, required this.occupe, required this.surAppui});
+
+  final TextesCompte textes;
+  final bool occupe;
+  final VoidCallback surAppui;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        const SizedBox(height: 12),
+        Row(
+          children: <Widget>[
+            const Expanded(child: Divider()),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(textes('compte_ou'))),
+            const Expanded(child: Divider()),
+          ],
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(onPressed: occupe ? null : surAppui, icon: const Icon(Icons.login), label: Text(textes('compte_google'))),
+      ],
     );
   }
 }

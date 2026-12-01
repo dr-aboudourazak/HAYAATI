@@ -43,6 +43,17 @@ class _EtatEcranConnexion extends State<EcranConnexion> {
     }
   }
 
+  Future<void> _google() async {
+    if (widget.gestionnaire.occupe) return;
+    setState(() => _erreur = null);
+    try {
+      final connecte = await widget.gestionnaire.connecterAvecGoogle();
+      if (connecte && mounted) Navigator.of(context).pop(true);
+    } on ErreurCompte catch (e) {
+      if (mounted) setState(() => _erreur = widget.textes(cleErreurCompte(e.code)));
+    }
+  }
+
   void _versInscription() {
     Navigator.of(context).pushReplacement<bool, bool>(
       MaterialPageRoute<bool>(builder: (_) => EcranInscription(gestionnaire: widget.gestionnaire, textes: widget.textes)),
@@ -106,6 +117,7 @@ class _EtatEcranConnexion extends State<EcranConnexion> {
                             ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                             : Text(t('compte_se_connecter')),
                       ),
+                      if (widget.gestionnaire.googleDisponible) SectionGoogle(textes: t, occupe: widget.gestionnaire.occupe, surAppui: _google),
                       const SizedBox(height: 8),
                       TextButton(onPressed: widget.gestionnaire.occupe ? null : _versInscription, child: Text(t('compte_pas_de_compte'))),
                       TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('compte_continuer_visiteur'))),

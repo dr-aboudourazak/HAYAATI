@@ -1,5 +1,5 @@
-/// Règles de validation des comptes : les mêmes que celles du serveur (serveur_comptes/src/index.js). Le client les applique pour
-/// répondre tout de suite ; le serveur les applique toujours, car on ne fait jamais confiance au client.
+/// Règles de validation des comptes, appliquées par l'application pour répondre tout de suite. Firebase Auth impose de son côté un minimum
+/// de 6 caractères pour le mot de passe : les 10 caractères et les autres règles ci-dessous sont donc des règles de l'application.
 library;
 
 enum ErreurValidation { emailInvalide, nomInvalide, motDePasseFaible }
@@ -33,9 +33,6 @@ ErreurValidation? validerNom(String nom) {
   final n = nom.trim();
   return n.length < 2 || n.length > 60 ? ErreurValidation.nomInvalide : null;
 }
-
-/// Le code reçu par e-mail : exactement six chiffres (les espaces autour sont ignorés).
-bool codeReinitialisationValide(String code) => RegExp(r'^\d{6}$').hasMatch(code.trim());
 
 /// 10 à 128 caractères, au moins 4 caractères différents, pas un mot de passe courant, ni l'adresse e-mail, ni la partie avant le @.
 ErreurValidation? validerMotDePasse(String motDePasse, {String? email}) {

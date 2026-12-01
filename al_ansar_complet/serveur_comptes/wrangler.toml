@@ -12,7 +12,7 @@ preview_urls = false
 binding = "DB"
 database_name = "hayaati-comptes"
 # Remplacer par l'identifiant affiche par : wrangler d1 create hayaati-comptes
-database_id = "local-test"
+database_id = "93a4cd5e-44e1-437a-bb1b-5f9f7e39a4c4"
 
 # Envoi des e-mails (mot de passe oublie) : service Cloudflare Email Service. Il faut un domaine configure pour l'envoi dans Cloudflare
 # (voir GUIDE_DEPLOIEMENT.md, section 6). Tant que ce n'est pas fait, le serveur repond quand meme 202 mais aucun e-mail ne part.
@@ -21,5 +21,6 @@ name = "EMAIL"
 
 [vars]
 # Adresse d'expedition : doit appartenir au domaine configure pour l'envoi. A remplacer.
-EMAIL_FROM = "no-reply@REMPLACER-PAR-VOTRE-DOMAINE"
+EMAIL_FROM = "no-reply@hayaati-islam.firebaseapp.com"
 EMAIL_NOM = "HAYAATI"
+FIREBASE_PROJECT_ID = "hayaati-islam"

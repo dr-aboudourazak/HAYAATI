@@ -39,8 +39,21 @@ class _EtatEcranInscription extends State<EcranInscription> {
     if (widget.gestionnaire.occupe || !(_formulaire.currentState?.validate() ?? false)) return;
     setState(() => _erreur = null);
     try {
-      await widget.gestionnaire.inscrire(email: _email.text, motDePasse: _motDePasse.text, nom: _nom.text);
-      if (mounted) Navigator.of(context).pop(true);
+      await widget.gestionnaire.inscrire(email: _email.text, motDePasse: _motDePasse.text, nom: _nom.text, langue: widget.textes.langue);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(widget.textes('compte_verif_envoyee'))));
+      Navigator.of(context).pop(true);
+    } on ErreurCompte catch (e) {
+      if (mounted) setState(() => _erreur = widget.textes(cleErreurCompte(e.code)));
+    }
+  }
+
+  Future<void> _google() async {
+    if (widget.gestionnaire.occupe) return;
+    setState(() => _erreur = null);
+    try {
+      final connecte = await widget.gestionnaire.connecterAvecGoogle();
+      if (connecte && mounted) Navigator.of(context).pop(true);
     } on ErreurCompte catch (e) {
       if (mounted) setState(() => _erreur = widget.textes(cleErreurCompte(e.code)));
     }
@@ -122,6 +135,7 @@ class _EtatEcranInscription extends State<EcranInscription> {
                             ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
                             : Text(t('compte_creer')),
                       ),
+                      if (widget.gestionnaire.googleDisponible) SectionGoogle(textes: t, occupe: widget.gestionnaire.occupe, surAppui: _google),
                       const SizedBox(height: 8),
                       TextButton(onPressed: widget.gestionnaire.occupe ? null : _versConnexion, child: Text(t('compte_deja_un_compte'))),
                       TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(t('compte_continuer_visiteur'))),

@@ -8,7 +8,7 @@ enum CodeErreurCompte {
   identifiantsInvalides,
   nonConnecte,
   tropDeTentatives,
-  codeInvalide,
+  compteDesactive,
   reseau,
   serveur,
   serviceIndisponible,
@@ -24,58 +24,99 @@ class ErreurCompte implements Exception {
   String toString() => 'ErreurCompte($code)';
 }
 
-/// Ce que le serveur de comptes sait faire. L'implémentation réelle (HTTP) est dans services/ ; les tests utilisent une fausse.
+/// Ce que le service d'identité sait faire. L'implémentation réelle (Firebase Auth) est dans services/ ; les tests utilisent une fausse.
+/// La session est entièrement gérée par le service : il la garde sur le téléphone, la restaure hors ligne et la renouvelle.
 abstract class ServiceComptes {
-  Future<SessionCompte> inscrire({required String email, required String motDePasse, required String nom});
+  /// Le compte connecté, ou null en visiteur : d'abord celui qui a été restauré au démarrage, puis à chaque changement (connexion,
+  /// déconnexion, mise à jour du profil ou de la vérification de l'e-mail).
+  Stream<Compte?> get changements;
 
-  Future<SessionCompte> connecter({required String email, required String motDePasse});
+  /// Le compte connecté à cet instant, ou null.
+  Compte? get courant;
 
-  /// Le compte de la session [jeton] ; [ErreurCompte] avec [CodeErreurCompte.nonConnecte] si le serveur ne la reconnaît plus.
-  Future<Compte> moi(String jeton);
+  /// Crée le compte, enregistre le nom et envoie l'e-mail de vérification dans [langue].
+  Future<void> inscrire({required String email, required String motDePasse, required String nom, required String langue});
 
-  Future<void> deconnecter(String jeton);
+  Future<void> connecter({required String email, required String motDePasse});
 
-  Future<void> changerMotDePasse({required String jeton, required String ancien, required String nouveau});
+  /// Vrai si le bouton « Continuer avec Google » peut être proposé (Android, avec l'identifiant de client Google configuré).
+  bool get googleDisponible;
 
-  Future<void> supprimer({required String jeton, required String motDePasse});
+  /// Connexion ou inscription avec un compte Google. Rend `false` si la personne a fermé la fenêtre de Google sans choisir de compte (ce
+  /// n'est pas une erreur) ; lève [ErreurCompte] pour tout autre problème.
+  Future<bool> connecterAvecGoogle();
 
-  /// Demande l'envoi d'un code à 6 chiffres par e-mail. Le serveur répond de la même façon que l'adresse ait un compte ou non :
-  /// l'application ne peut donc pas le savoir, et ne doit pas le laisser croire.
+  Future<void> deconnecter();
+
+  /// Envoie un e-mail avec un lien pour choisir un nouveau mot de passe. Ne révèle jamais si l'adresse a un compte.
   Future<void> demanderReinitialisation({required String email, required String langue});
 
-  /// Change le mot de passe avec le code reçu. Tous les appareils sont déconnectés. [CodeErreurCompte.codeInvalide] si le code est
-  /// faux, expiré ou épuisé (5 essais).
-  Future<void> reinitialiserMotDePasse({required String email, required String code, required String nouveau});
+  /// Change le mot de passe après avoir reconfirmé l'ancien.
+  Future<void> changerMotDePasse({required String ancien, required String nouveau});
+
+  /// Reconfirme l'identité (le mot de passe, ou Google pour un compte sans mot de passe : [motDePasse] est alors ignoré), supprime les
+  /// données sur le serveur, puis le compte.
+  Future<void> supprimer({String? motDePasse});
+
+  Future<void> renvoyerVerification({required String langue});
+
+  /// Relit le compte (pour voir passer la vérification de l'e-mail à vrai).
+  Future<void> actualiser();
+
+  /// Le jeton d'identité à présenter au serveur de données, ou null en visiteur.
+  Future<String?> jeton();
+
+  /// Présente le jeton d'identité au serveur de données, qui le vérifie et enregistre la personne. Vrai si le serveur l'a accepté. Ne lève jamais
+  /// d'erreur : l'application reste utilisable sans le serveur (hors ligne, ou serveur non configuré).
+  Future<bool> verifierServeur();
 }
 
-/// Service des comptes quand aucune adresse de serveur n'est configurée : l'application reste pleinement utilisable en visiteur, et
-/// toute tentative de connexion répond proprement [CodeErreurCompte.serviceIndisponible].
+/// Service des comptes quand Firebase n'est pas configuré : l'application reste pleinement utilisable en visiteur, et toute tentative de
+/// connexion répond proprement [CodeErreurCompte.serviceIndisponible].
 class ServiceComptesIndisponible implements ServiceComptes {
   const ServiceComptesIndisponible();
 
   static const ErreurCompte _erreur = ErreurCompte(CodeErreurCompte.serviceIndisponible);
 
   @override
-  Future<SessionCompte> inscrire({required String email, required String motDePasse, required String nom}) async => throw _erreur;
+  Stream<Compte?> get changements => Stream<Compte?>.value(null);
 
   @override
-  Future<SessionCompte> connecter({required String email, required String motDePasse}) async => throw _erreur;
+  Compte? get courant => null;
 
   @override
-  Future<Compte> moi(String jeton) async => throw _erreur;
+  Future<void> inscrire({required String email, required String motDePasse, required String nom, required String langue}) async => throw _erreur;
 
   @override
-  Future<void> deconnecter(String jeton) async => throw _erreur;
+  Future<void> connecter({required String email, required String motDePasse}) async => throw _erreur;
 
   @override
-  Future<void> changerMotDePasse({required String jeton, required String ancien, required String nouveau}) async => throw _erreur;
+  bool get googleDisponible => false;
 
   @override
-  Future<void> supprimer({required String jeton, required String motDePasse}) async => throw _erreur;
+  Future<bool> connecterAvecGoogle() async => throw _erreur;
+
+  @override
+  Future<void> deconnecter() async {}
 
   @override
   Future<void> demanderReinitialisation({required String email, required String langue}) async => throw _erreur;
 
   @override
-  Future<void> reinitialiserMotDePasse({required String email, required String code, required String nouveau}) async => throw _erreur;
+  Future<void> changerMotDePasse({required String ancien, required String nouveau}) async => throw _erreur;
+
+  @override
+  Future<void> supprimer({String? motDePasse}) async => throw _erreur;
+
+  @override
+  Future<void> renvoyerVerification({required String langue}) async => throw _erreur;
+
+  @override
+  Future<void> actualiser() async {}
+
+  @override
+  Future<String?> jeton() async => null;
+
+  @override
+  Future<bool> verifierServeur() async => false;
 }

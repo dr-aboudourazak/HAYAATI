@@ -1,0 +1,123 @@
+/// Le contrôleur de l'écran Prière : il garde la [SituationPriere] à jour et prévient l'écran quand elle change.
+///
+/// Toute la logique vit dans `priere/core` (Dart pur, testé). Ce fichier ne fait que trois choses : mémoriser les prières cochées,
+/// recalculer la situation une fois par minute (les horaires sont à la minute : rien ne change entre deux minutes) et notifier.
+library;
+
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../core/hote_priere.dart';
+import '../core/situation_priere.dart';
+
+class ControleurPriere extends ChangeNotifier {
+  /// [horloge] remplace `DateTime.now` dans les tests. [pas] est la période de vérification du minuteur (1 s par défaut ; le calcul,
+  /// lui, n'est refait qu'au changement de minute).
+  ControleurPriere(PriereHote hote, {DateTime Function()? horloge, this.pas = const Duration(seconds: 1)})
+      : _hote = hote,
+        _horloge = horloge ?? DateTime.now,
+        _faites = <String>{...hote.faites} {
+    _recalculer();
+  }
+
+  final Duration pas;
+  final DateTime Function() _horloge;
+  PriereHote _hote;
+  Set<String> _faites;
+  SituationPriere? _situation;
+  String? _erreur;
+  DateTime? _dernierCalcul;
+  Timer? _minuteur;
+
+  /// La situation actuelle, ou null si le lieu est invalide (voir [erreur]).
+  SituationPriere? get situation => _situation;
+
+  /// Le message d'erreur quand le lieu est invalide, sinon null.
+  String? get erreur => _erreur;
+
+  PriereHote get hote => _hote;
+
+  /// Les prières cochées aujourd'hui (copie : la modifier ne change rien).
+  Set<String> get faites => Set<String>.unmodifiable(_faites);
+
+  /// Lance le minuteur. Sans effet s'il tourne déjà.
+  void demarrer() {
+    _minuteur ??= Timer.periodic(pas, (_) => tic());
+  }
+
+  /// Arrête le minuteur (écran masqué, application en arrière-plan).
+  void arreter() {
+    _minuteur?.cancel();
+    _minuteur = null;
+  }
+
+  /// Une vérification du minuteur : recalcule et notifie seulement si la minute (ou le jour) a changé depuis le dernier calcul.
+  /// Public pour que les tests avancent l'horloge sans attendre.
+  void tic() {
+    final maintenant = _horloge();
+    final dernier = _dernierCalcul;
+    if (dernier != null &&
+        maintenant.year == dernier.year &&
+        maintenant.month == dernier.month &&
+        maintenant.day == dernier.day &&
+        maintenant.hour == dernier.hour &&
+        maintenant.minute == dernier.minute) {
+      return;
+    }
+    _recalculer();
+    notifyListeners();
+  }
+
+  /// L'hôte a changé quelque chose (position, réglages, prières cochées relues de la base) : on repart de ses valeurs.
+  void mettreAJour(PriereHote hote) {
+    _hote = hote;
+    _faites = <String>{...hote.faites};
+    _recalculer();
+    notifyListeners();
+  }
+
+  /// La personne coche ou décoche une prière. L'hôte est prévenu (c'est lui qui enregistre) ; l'écran est notifié.
+  void cocher(String cle, bool faite) {
+    if (!prieresObligatoires.contains(cle)) {
+      throw ArgumentError.value(cle, 'cle', 'prière inconnue');
+    }
+    if (_faites.contains(cle) == faite) return;
+    final nouveau = <String>{..._faites};
+    if (faite) {
+      nouveau.add(cle);
+    } else {
+      nouveau.remove(cle);
+    }
+    _faites = nouveau;
+    _hote.surCocher?.call(cle, faite);
+    _recalculer();
+    notifyListeners();
+  }
+
+  void _recalculer() {
+    final maintenant = _horloge();
+    final dernier = _dernierCalcul;
+    if (dernier != null && (dernier.year != maintenant.year || dernier.month != maintenant.month || dernier.day != maintenant.day)) {
+      // Nouvelle journée : les prières cochées hier ne comptent plus. L'hôte relit sa base et rappelle mettreAJour s'il le souhaite.
+      _faites = <String>{};
+    }
+    try {
+      _situation = calculerSituationPriere(
+        PriereHote(lieu: _hote.lieu, reglages: _hote.reglages, faites: _faites, surCocher: _hote.surCocher),
+        maintenant,
+      );
+      _erreur = null;
+    } on ArgumentError catch (e) {
+      _situation = null;
+      _erreur = '${e.message}';
+    }
+    _dernierCalcul = maintenant;
+  }
+
+  @override
+  void dispose() {
+    arreter();
+    super.dispose();
+  }
+}

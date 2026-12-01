@@ -1,6 +1,6 @@
 name: hayaati_compte
-description: "Comptes HAYAATI : inscription, connexion, session et suppression. Visiteur par défaut, jeton gardé dans le stockage sécurisé du téléphone."
-version: 0.1.0
+description: "Comptes Hayaati Islam : inscription, connexion, mot de passe oublié, vérification de l'e-mail, suppression. Visiteur par défaut. L'identité est gérée par Firebase Auth."
+version: 0.2.0
 publish_to: none
 
 environment:
@@ -11,7 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   http: ^1.2.0
-  flutter_secure_storage: ^11.1.0
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

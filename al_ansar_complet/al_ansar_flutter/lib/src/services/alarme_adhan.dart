@@ -56,7 +56,7 @@ class MoteurAlarmeAdhan implements MoteurAlarme {
       androidFullScreenIntent: true,
       volumeSettings: VolumeSettings.fade(volume: alarme.volume, fadeDuration: Duration(milliseconds: (fonduSecondes * 1000).round())),
       warningNotificationOnKill: true,
-      notificationSettings: NotificationSettings(title: alarme.titre, body: alarme.corps, stopButton: texteBoutonArret()),
+      notificationSettings: NotificationSettings(title: alarme.titre, body: alarme.corps, stopButton: texteBoutonArret(), icon: 'ic_notification'),
     );
     await Alarm.set(alarmSettings: reglages);
   }

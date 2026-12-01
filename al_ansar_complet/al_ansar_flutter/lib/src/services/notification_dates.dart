@@ -30,7 +30,7 @@ class MoteurNotificationLocale implements MoteurNotification {
 
   /// Initialise le plugin une seule fois, avant la première utilisation.
   Future<void> _initialiser() => _initialisation ??= () async {
-        await _plugin.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('@mipmap/ic_launcher')));
+        await _plugin.initialize(settings: const InitializationSettings(android: AndroidInitializationSettings('ic_notification')));
         // Le canal est créé tout de suite : sans cela, Android ne le montre dans ses réglages qu'à la première notification affichée.
         final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
         await android?.createNotificationChannel(

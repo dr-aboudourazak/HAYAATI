@@ -12,7 +12,7 @@ import 'package:hayaati_ui/hayaati_ui.dart' as ui;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'accueil.dart';
-import 'config_comptes.dart';
+import 'config_firebase.dart';
 import 'lecteur_youtube.dart';
 
 /// Application d'exemple en Flutter pur : les mêmes modules que HAYAATI (Al Ansâr, Madrassa, Le Coran), sans Flet ni
@@ -20,16 +20,24 @@ import 'lecteur_youtube.dart';
 ///
 /// L'hôte fait ici ce que fait page_alansar.py / page_coran_native.py côté Python : il fournit la langue, les textes
 /// traduits (fichiers de langue de HAYAATI copiés dans assets/locales), la progression et l'état de lecture.
-void main() => runApp(const HayaatiExemple());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Firebase démarre avant l'interface : la session restaurée sur le téléphone est connue dès le premier écran. Sans configuration, ou si
+  // Firebase ne démarre pas, l'application reste utilisable en visiteur.
+  runApp(HayaatiExemple(serviceComptes: await creerServiceComptes()));
+}
 
 const List<String> langues = <String>['fr', 'en', 'ar', 'ha'];
 const List<String> sectionsMadrassa = <String>['madrassa', 'interface_savoir', 'encyclopedie', 'langue_arabe', 'sciences_islamiques'];
 
 class HayaatiExemple extends StatefulWidget {
-  const HayaatiExemple({super.key, this.ecouterLiens = true});
+  const HayaatiExemple({super.key, this.ecouterLiens = true, this.serviceComptes = const compte.ServiceComptesIndisponible()});
 
   /// Faux dans les tests : sans plateforme réelle, l'écoute des liens n'a pas de canal à interroger.
   final bool ecouterLiens;
+
+  /// Le service d'identité (Firebase Auth en production, « indisponible » dans les tests).
+  final compte.ServiceComptes serviceComptes;
 
   @override
   State<HayaatiExemple> createState() => _HayaatiExempleState();
@@ -42,18 +50,9 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
   Object? _etatCoran;
   Object? _erreur;
 
-  /// Les comptes : visiteur par défaut. Sans adresse de serveur (config_comptes.dart), ou avec une adresse refusée (pas en https), la
-  /// connexion répond « service non configuré » et tout le reste fonctionne.
-  late final compte.GestionnaireCompte _compte = compte.GestionnaireCompte(service: _creerServiceComptes(), stockage: compte.StockageSessionSecurise());
-
-  static compte.ServiceComptes _creerServiceComptes() {
-    if (urlComptes.isEmpty) return const compte.ServiceComptesIndisponible();
-    try {
-      return compte.ServiceComptesHttp(base: Uri.parse(urlComptes));
-    } catch (_) {
-      return const compte.ServiceComptesIndisponible();
-    }
-  }
+  /// Les comptes : visiteur par défaut. L'identité vient de [HayaatiExemple.serviceComptes] ; sans configuration Firebase, la connexion répond
+  /// « service non configuré » et tout le reste fonctionne.
+  late final compte.GestionnaireCompte _compte = compte.GestionnaireCompte(service: widget.serviceComptes);
 
   /// Préférences de l'écran Prière (alarmes par prière, présentation liste ou rosace), enregistrées dans priere_prefs.json.
   /// Le suivi des prières (cochées ou non) appartient à Mouhasabah : l'écran Prière ne l'écrit pas.
@@ -381,7 +380,7 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
       valueListenable: _apparence,
       builder: (context, apparence, _) => MaterialApp(
         navigatorKey: _nav,
-        title: 'HAYAATI exemple',
+        title: 'Hayaati Islam',
         debugShowCheckedModeBanner: false,
         theme: ui.themeHayaati(arabe: _langue == 'ar', apparence: apparence),
         home: Builder(builder: (contexte) => _accueil(contexte)),
@@ -393,7 +392,7 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
     final dic = _dic;
     return Scaffold(
       appBar: ansar.barreHayaati(
-        'HAYAATI · exemple',
+        'Hayaati Islam',
         avecIcone: true,
         actions: [
           ListenableBuilder(

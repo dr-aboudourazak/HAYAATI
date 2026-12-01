@@ -20,6 +20,27 @@ class EcranCompte extends StatefulWidget {
 class _EtatEcranCompte extends State<EcranCompte> {
   void _message(String texte) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texte)));
 
+  Future<void> _renvoyerVerification() async {
+    final t = widget.textes;
+    try {
+      await widget.gestionnaire.renvoyerVerification(langue: t.langue);
+      if (mounted) _message(t('compte_verif_envoyee'));
+    } on ErreurCompte catch (e) {
+      if (mounted) _message(t(cleErreurCompte(e.code)));
+    }
+  }
+
+  Future<void> _actualiser() async {
+    final t = widget.textes;
+    try {
+      await widget.gestionnaire.actualiser();
+      if (!mounted) return;
+      _message(widget.gestionnaire.compte?.emailVerifie ?? false ? t('compte_verif_ok') : t('compte_verif_pas_encore'));
+    } on ErreurCompte catch (e) {
+      if (mounted) _message(t(cleErreurCompte(e.code)));
+    }
+  }
+
   Future<void> _deconnecter() async {
     final t = widget.textes;
     final oui = await showDialog<bool>(
@@ -110,6 +131,7 @@ class _EtatEcranCompte extends State<EcranCompte> {
 
   Future<void> _supprimer() async {
     final t = widget.textes;
+    final avecMotDePasse = widget.gestionnaire.compte?.aMotDePasse ?? true;
     final mdp = TextEditingController();
     final formulaire = GlobalKey<FormState>();
     String? erreur;
@@ -130,15 +152,16 @@ class _EtatEcranCompte extends State<EcranCompte> {
                   children: <Widget>[
                     Text(t('compte_supprimer_avertissement')),
                     const SizedBox(height: 12),
-                    Text(t('compte_supprimer_confirmer')),
+                    Text(avecMotDePasse ? t('compte_supprimer_confirmer') : t('compte_supprimer_google')),
                     const SizedBox(height: 12),
                     if (erreur != null) MessageErreur(erreur!),
-                    ChampMotDePasse(
-                      controleur: mdp,
-                      textes: t,
-                      libelle: t('compte_mot_de_passe'),
-                      validateur: (v) => (v == null || v.isEmpty) ? t('compte_err_obligatoire') : null,
-                    ),
+                    if (avecMotDePasse)
+                      ChampMotDePasse(
+                        controleur: mdp,
+                        textes: t,
+                        libelle: t('compte_mot_de_passe'),
+                        validateur: (v) => (v == null || v.isEmpty) ? t('compte_err_obligatoire') : null,
+                      ),
                   ],
                 ),
               ),
@@ -156,8 +179,15 @@ class _EtatEcranCompte extends State<EcranCompte> {
                           erreur = null;
                         });
                         try {
-                          await widget.gestionnaire.supprimerCompte(motDePasse: mdp.text);
-                          if (ctx.mounted) Navigator.of(ctx).pop(true);
+                          await widget.gestionnaire.supprimerCompte(motDePasse: avecMotDePasse ? mdp.text : null);
+                          // Si la personne a fermé la fenêtre de Google sans confirmer, rien n'a été supprimé : on ne l'annonce pas.
+                          final supprime = widget.gestionnaire.compte == null;
+                          if (!ctx.mounted) return;
+                          if (supprime) {
+                            Navigator.of(ctx).pop(true);
+                          } else {
+                            majDialogue(() => occupe = false);
+                          }
                         } on ErreurCompte catch (e) {
                           majDialogue(() {
                             occupe = false;
@@ -216,9 +246,36 @@ class _EtatEcranCompte extends State<EcranCompte> {
                       isThreeLine: true,
                     ),
                   ),
+                  if (!compte.emailVerifie) ...<Widget>[
+                    const SizedBox(height: 12),
+                    Card(
+                      color: Theme.of(context).colorScheme.secondaryContainer,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(t('compte_verif_titre'), style: Theme.of(context).textTheme.titleSmall),
+                            const SizedBox(height: 6),
+                            Text(t('compte_verif_aide')),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              children: <Widget>[
+                                TextButton(onPressed: _renvoyerVerification, child: Text(t('compte_verif_renvoyer'))),
+                                FilledButton.tonal(onPressed: _actualiser, child: Text(t('compte_verif_fait'))),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 12),
-                  OutlinedButton.icon(onPressed: _changerMotDePasse, icon: const Icon(Icons.password), label: Text(t('compte_changer_mdp'))),
-                  const SizedBox(height: 8),
+                  if (compte.aMotDePasse) ...<Widget>[
+                    OutlinedButton.icon(onPressed: _changerMotDePasse, icon: const Icon(Icons.password), label: Text(t('compte_changer_mdp'))),
+                    const SizedBox(height: 8),
+                  ],
                   OutlinedButton.icon(onPressed: _deconnecter, icon: const Icon(Icons.logout), label: Text(t('compte_deconnecter'))),
                   const SizedBox(height: 32),
                   TextButton.icon(
