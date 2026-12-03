@@ -13,3 +13,18 @@ export 'src/gui/ecran_connexion.dart' show EcranConnexion;
 export 'src/gui/ecran_inscription.dart' show EcranInscription;
 export 'src/gui/ecran_mot_de_passe_oublie.dart' show EcranMotDePasseOublie;
 export 'src/services/service_comptes_firebase.dart' show ServiceComptesFirebase;
+
+// Lot H1
+export 'src/core/pbkdf2.dart' show pbkdf2HmacSha256;
+export 'src/core/verrou_prive.dart';
+export 'src/core/pays_devises.dart';
+export 'src/core/profil_local.dart';
+export 'src/core/textes_espace.dart';
+export 'src/services/stockage_verrou_securise.dart';
+export 'src/services/stockage_profil_fichier.dart';
+export 'src/gui/ecran_verrou.dart' show EcranVerrou;
+
+// Lot H1b
+export 'src/core/biometrie.dart';
+export 'src/gui/section_profil_local.dart' show SectionProfilLocal;
+export 'src/services/biometrie_locale.dart';

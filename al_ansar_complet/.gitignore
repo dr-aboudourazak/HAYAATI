@@ -1,0 +1,3 @@
+*.bak*
+*.obsolete_h1
+.dart_tool/

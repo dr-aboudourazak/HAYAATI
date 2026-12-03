@@ -8,10 +8,13 @@ import 'champs.dart';
 /// Le compte de la personne connectée : changer le mot de passe, se déconnecter, supprimer le compte. Se ferme tout seul quand la
 /// personne repasse en visiteur.
 class EcranCompte extends StatefulWidget {
-  const EcranCompte({super.key, required this.gestionnaire, required this.textes});
+  const EcranCompte({super.key, required this.gestionnaire, required this.textes, this.sections = const <Widget>[]});
 
   final GestionnaireCompte gestionnaire;
   final TextesCompte textes;
+
+  /// Sections que l'hôte ajoute sous la fiche du compte (le profil local, par exemple).
+  final List<Widget> sections;
 
   @override
   State<EcranCompte> createState() => _EtatEcranCompte();
@@ -271,6 +274,7 @@ class _EtatEcranCompte extends State<EcranCompte> {
                       ),
                     ),
                   ],
+                  for (final s in widget.sections) ...<Widget>[const SizedBox(height: 12), s],
                   const SizedBox(height: 12),
                   if (compte.aMotDePasse) ...<Widget>[
                     OutlinedButton.icon(onPressed: _changerMotDePasse, icon: const Icon(Icons.password), label: Text(t('compte_changer_mdp'))),

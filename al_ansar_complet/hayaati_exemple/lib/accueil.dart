@@ -19,6 +19,9 @@ class AccueilHayaati extends StatefulWidget {
     required this.surCompte,
     required this.surPriere,
     required this.raccourcis,
+    this.publications,
+    this.surEspacePrive,
+    this.libelleEspacePrive,
   });
 
   final ansar.Textes t;
@@ -33,6 +36,13 @@ class AccueilHayaati extends StatefulWidget {
 
   /// Les entrées vers les modules (une tuile chacune), fournies par l'hôte.
   final List<Widget> raccourcis;
+
+  /// Les publications d'Al Ansâr tirées au hasard, sous les grandes dates (null : rien à montrer).
+  final Widget? publications;
+
+  /// Pour la personne connectée : le bouton qui ouvre le verrou de l'espace privé (absent si null).
+  final VoidCallback? surEspacePrive;
+  final String? libelleEspacePrive;
 
   @override
   State<AccueilHayaati> createState() => _EtatAccueilHayaati();
@@ -102,7 +112,15 @@ class _EtatAccueilHayaati extends State<AccueilHayaati> {
                   children: <Widget>[
                     Text(t('accueil_bonjour_nom').replaceAll('{nom}', nom), style: theme.headlineSmall),
                     const SizedBox(height: 12),
-                    OutlinedButton.icon(onPressed: widget.surCompte, icon: const Icon(Icons.account_circle), label: Text(t('accueil_mon_espace'))),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: <Widget>[
+                        OutlinedButton.icon(onPressed: widget.surCompte, icon: const Icon(Icons.account_circle), label: Text(t('accueil_mon_espace'))),
+                        if (widget.surEspacePrive != null)
+                          FilledButton.tonalIcon(onPressed: widget.surEspacePrive, icon: const Icon(Icons.lock_outline), label: Text(widget.libelleEspacePrive ?? '')),
+                      ],
+                    ),
                   ],
                 ),
               ),
@@ -195,6 +213,7 @@ class _EtatAccueilHayaati extends State<AccueilHayaati> {
           _bienvenue(context),
           _prochainePriere(context),
           _grandesDates(context),
+          if (widget.publications != null) widget.publications!,
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
             child: Text(t('accueil_modules'), style: Theme.of(context).textTheme.titleMedium),

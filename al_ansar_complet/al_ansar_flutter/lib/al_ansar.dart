@@ -95,3 +95,8 @@ export 'src/fonctionnalites/priere/core/notifications_dates.dart'
         identifiantNotificationDate,
         planifierNotificationsDates;
 export 'src/services/vibration_alignement.dart' show vibrerAlignement;
+
+// Lot H1
+export 'src/fonctionnalites/priere/core/calendrier_grille.dart';
+export 'src/fonctionnalites/priere/gui/ecran_calendrier.dart' show EcranCalendrier;
+export 'src/fonctionnalites/annuaire/core/tirage_publications.dart';

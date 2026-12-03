@@ -49,24 +49,30 @@ def gregorien_vers_hegiri(annee, mois, jour, ajustement_fiqh=0):
     jours_ecoules = jd - jd_epoch
     
     # Calcul de l'année hégirienne et du reliquat de jours
-    annee_h = int((jours_ecoules * 30) / 10631.) + 1
-    cycle_jours = jours_ecoules - int((annee_h - 1) * 10631 / 30)
-    
-    if cycle_jours < 0:
+    # L'année est celle dont les bornes encadrent le jour (le 1er Muharram de l'an A tombe au jour floor((A-1) x 10631 / 30)).
+    # Les mois 1 à 11 alternent 30 et 29 jours ; le mois 12 prend le reste de l'année (29 ou 30 jours). L'ancienne règle du mois 12
+    # ((11 A + 14) % 30 < 11) ne suivait pas le début d'année : 505 jours entre 1900 et 2200 tombaient dans la mauvaise année.
+    j = int(round(jours_ecoules))
+
+    def debut_annee(an):
+        return int((an - 1) * 10631 / 30)
+
+    annee_h = int((j * 30) / 10631.) + 1
+    while j < debut_annee(annee_h):
         annee_h -= 1
-        cycle_jours = jours_ecoules - int((annee_h - 1) * 10631 / 30)
-        
+    while j >= debut_annee(annee_h + 1):
+        annee_h += 1
+    cycle_jours = j - debut_annee(annee_h)
+    longueur_annee = debut_annee(annee_h + 1) - debut_annee(annee_h)
+
     mois_h = 1
     for m in range(1, 13):
-        jours_mois = 30 if m % 2 != 0 else 29
-        if m == 12 and ((11 * annee_h + 14) % 30 < 11):
-            jours_mois = 30 # Année bissextile islamique
-            
+        jours_mois = longueur_annee - 325 if m == 12 else (30 if m % 2 != 0 else 29)
         if cycle_jours < jours_mois:
             mois_h = m
             break
         cycle_jours -= jours_mois
-        
+
     jour_h = int(cycle_jours) + 1
     
     return {
@@ -115,6 +121,27 @@ def calculer_age_islamique(date_naissance_greg, ajustement_fiqh=0):
 
 def obtenir_evenement_hegiri(mois_h, jour_h):
     """Détecte les grandes dates du calendrier sunnite et renvoie des clés techniques i18n."""
+    # --- Lot F3 (20/11/2026) : grandes dates ajoutées. Doit rester identique à evenementHegirien (calendrier_hegirien.dart). ---
+    if mois_h == 10 and jour_h == 1:
+        return "evt_aid_fitr"          # Aïd al-Fitr : le jeûne est interdit ce jour-là
+    if mois_h == 9 and jour_h == 1:
+        return "evt_ramadan"
+    if mois_h == 1 and jour_h == 1:
+        return "evt_nouvel_an_hegirien"
+    if mois_h == 1 and jour_h == 9:
+        return "evt_tasua"
+    if mois_h == 10 and 2 <= jour_h <= 7:
+        return "evt_six_shawwal"
+    # Nuits impaires des dix dernières nuits de Ramadan : la date hégirienne change au coucher du soleil, ce calendrier à minuit.
+    # Le soir du 20 (après Maghrib) commence la nuit du 21, etc.
+    if mois_h == 9 and jour_h in (20, 22, 24, 26, 28):
+        return f"evt_nuit_impaire_{jour_h + 1}"
+    # --- fin du lot F3 ---
+    # --- Lot F4 (20/11/2026) : jours de Tachriq, jeûne interdit. Doit rester identique à evenementHegirien (calendrier_hegirien.dart). ---
+    if mois_h == 12 and 11 <= jour_h <= 13:
+        return "evt_tachriq"
+    # --- fin du lot F4 ---
+
     # Exclusion du mois de Ramadan (9) pour le jeûne surérogatoire
     if jour_h in [13, 14, 15] and mois_h != 9: 
         # Jours de Tashriq (13 Dhu al-Hijjah) exclu

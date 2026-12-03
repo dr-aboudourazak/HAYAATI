@@ -63,17 +63,26 @@ DateHegirienne gregorienVersHegirien(int annee, int mois, int jour, {int ajustem
   const jdEpoque = 1948439.5; // 1er Muharram de l'an 1 (époque civile)
   final joursEcoules = jd - jdEpoque;
 
-  var anneeH = ((joursEcoules * 30) / 10631.0).truncate() + 1;
-  var cycleJours = joursEcoules - ((anneeH - 1) * 10631 / 30).truncate();
-  if (cycleJours < 0) {
+  // L'année est celle dont les bornes encadrent le jour : le 1er Muharram de l'an A tombe au jour floor((A - 1) x 10631 / 30), et
+  // l'année suivante commence au jour qui suit le dernier jour de celle-ci. Les mois 1 à 11 alternent 30 et 29 jours ; le mois 12
+  // prend ce qui reste de l'année (29 ou 30). Avant ce lot, le mois 12 suivait une autre règle ((11 A + 14) mod 30 < 11) que le
+  // début d'année : à une quinzaine d'endroits par siècle, un ou deux jours de Muharram retombaient dans l'année précédente ou le
+  // 1er Muharram sautait (505 jours entre 1900 et 2200). Les autres jours donnent exactement les mêmes dates qu'avant.
+  final j = joursEcoules.round();
+  int debutAnnee(int an) => ((an - 1) * 10631 / 30).floor();
+  var anneeH = ((j * 30) / 10631.0).floor() + 1;
+  while (j < debutAnnee(anneeH)) {
     anneeH -= 1;
-    cycleJours = joursEcoules - ((anneeH - 1) * 10631 / 30).truncate();
   }
+  while (j >= debutAnnee(anneeH + 1)) {
+    anneeH += 1;
+  }
+  var cycleJours = (j - debutAnnee(anneeH)).toDouble();
+  final longueurAnnee = debutAnnee(anneeH + 1) - debutAnnee(anneeH);
 
   var moisH = 1;
   for (var m = 1; m <= 12; m++) {
-    var joursMois = m % 2 != 0 ? 30 : 29;
-    if (m == 12 && ((11 * anneeH + 14) % 30 < 11)) joursMois = 30; // année bissextile islamique
+    final joursMois = m == 12 ? longueurAnnee - 325 : (m % 2 != 0 ? 30 : 29);
     if (cycleJours < joursMois) {
       moisH = m;
       break;

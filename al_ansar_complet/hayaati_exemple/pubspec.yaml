@@ -36,6 +36,7 @@ flutter:
   assets:
     # Copiés depuis HAYAATI (fichiers de langue) et depuis l'extension (données d'Al Ansâr) par appliquer_lot_c.py.
     - assets/locales/
+    - assets/pays/
     - assets/al_ansar/
     # Images de démonstration du lot E (un dossier de ressources n'inclut pas ses sous-dossiers).
     - assets/al_ansar/medias/

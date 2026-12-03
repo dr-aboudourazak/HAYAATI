@@ -13,7 +13,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'accueil.dart';
 import 'config_firebase.dart';
+import 'espace_prive.dart';
 import 'lecteur_youtube.dart';
+import 'publications_accueil.dart';
+import 'textes_h1b.dart';
 
 /// Application d'exemple en Flutter pur : les mêmes modules que HAYAATI (Al Ansâr, Madrassa, Le Coran), sans Flet ni
 /// Python. Elle sert à tester vite (flutter run, rechargement à chaud) avant de reconstruire l'application complète.
@@ -62,6 +65,12 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
   final ValueNotifier<ui.ApparenceHayaati> _apparence = ValueNotifier<ui.ApparenceHayaati>(ui.ApparenceHayaati.defaut);
 
   final GlobalKey<NavigatorState> _nav = GlobalKey<NavigatorState>();
+
+  /// Publications d'Al Ansâr tirées au hasard pour l'accueil (voir choisirPublications) ; vide tant qu'elles ne sont pas chargées.
+  List<ansar.Fiche> _publications = <ansar.Fiche>[];
+
+  /// Pays et devises du monde, lus une fois pour la section « Mon profil ».
+  compte.CataloguePays? _catalogue;
   final AppLinks _liensApp = AppLinks();
   StreamSubscription<Uri>? _abonnementLiens;
 
@@ -73,6 +82,7 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
     super.initState();
     _chargerApparence();
     _charger();
+    unawaited(_chargerPublications());
     unawaited(_compte.demarrer());
     // Les réglages de la prière servent aussi à l'accueil (prochaine prière, grandes dates) : on les lit dès le départ.
     unawaited(_chargerPrefsPriere().then((_) {
@@ -346,6 +356,98 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
     ));
   }
 
+  Future<File> _fichierVues() async {
+    final dossier = await getApplicationDocumentsDirectory();
+    return File('${dossier.path}${Platform.pathSeparator}publications_vues.json');
+  }
+
+  /// Tire 1 ou 2 publications d'Al Ansâr pour l'accueil : une de chaque thème quand c'est possible, en évitant celles montrées
+  /// récemment. En démonstration (fichier d'exemple), les fiches d'exemple, qui sont des brouillons, sont acceptées.
+  Future<void> _chargerPublications() async {
+    try {
+      final annuaire = await ansar.DepotAnnuaire(baseUrl: '', assetPrefix: 'assets/al_ansar/').charger('TG', 'annuaire');
+      if (annuaire == null || !mounted) return;
+      var vues = <String>[];
+      try {
+        final f = await _fichierVues();
+        if (await f.exists()) vues = (jsonDecode(await f.readAsString()) as List<dynamic>).whereType<String>().toList();
+      } catch (_) {
+        vues = <String>[];
+      }
+      final choisies = ansar.choisirPublications(
+        annuaire.fiches,
+        dejaVues: vues.toSet(),
+        statuts: annuaire.demonstration ? <String>{'publie', 'brouillon'} : <String>{'publie'},
+      );
+      try {
+        await (await _fichierVues()).writeAsString(jsonEncode(ansar.memoriserVues(vues, choisies)));
+      } catch (_) {
+        // Sans mémoire des publications vues, le tirage reste correct.
+      }
+      if (mounted) setState(() => _publications = choisies);
+    } catch (e) {
+      debugPrint('Publications de l\'accueil indisponibles ($e)');
+    }
+  }
+
+  /// Le calendrier : mois hégirien ou grégorien, navigation libre dans le passé et le futur.
+  void _ouvrirCalendrier(BuildContext contexte) {
+    final langue = _langue;
+    Navigator.of(contexte).push(MaterialPageRoute<void>(
+      builder: (_) => ansar.EcranCalendrier(
+        t: ansar.Textes(langue).call,
+        langue: langue,
+        ajustementFiqh: ansar.ReglagesPriere.depuisJson(_prefsPriere['reglages']).ajustementLunaireJours,
+      ),
+    ));
+  }
+
+  /// L'espace privé : le verrou d'abord (code, schéma ou empreinte, un verrou par compte), puis l'espace. Les données restent sur le
+  /// téléphone ; « Code oublié ? » crée un espace vierge. Le contenu (inventaire, Zakat, succession) arrive au lot H2.
+  void _ouvrirEspacePrive(BuildContext contexte) {
+    final uid = _compte.compte?.id;
+    final langue = _langue;
+    final nav = Navigator.of(contexte);
+    if (uid == null) return;
+    compte.VerrouEspacePrive verrou;
+    try {
+      verrou = compte.VerrouEspacePrive(
+        stockage: compte.StockageVerrouSecurise(uid: uid),
+        // Lot H2 : effacer ici les données de l'espace privé quand le code est oublié.
+        effacerDonnees: () async {},
+      );
+    } on ArgumentError {
+      ScaffoldMessenger.of(contexte).showSnackBar(SnackBar(content: Text(TextesH1b(langue)('espace_indisponible'))));
+      return;
+    }
+    nav.push(MaterialPageRoute<void>(
+      builder: (ctxVerrou) => compte.EcranVerrou(
+        verrou: verrou,
+        textes: compte.TextesEspace(langue),
+        biometrie: compte.BiometrieLocale(),
+        surAnnuler: () => Navigator.of(ctxVerrou).pop(),
+        surOuvert: () => Navigator.of(ctxVerrou).pushReplacement(
+          MaterialPageRoute<void>(builder: (_) => EcranEspacePrive(verrou: verrou, langue: langue)),
+        ),
+      ),
+    ));
+  }
+
+  /// La section « Mon profil » de l'écran Mon compte : pays, devise, date de naissance, gardés sur le téléphone.
+  Future<Widget> _sectionProfil(String uid) async {
+    final catalogue = _catalogue ??= compte.CataloguePays.depuisJson(
+      await rootBundle.loadString('assets/pays/pays.json'),
+      await rootBundle.loadString('assets/pays/devises.json'),
+    );
+    final dossier = await getApplicationDocumentsDirectory();
+    return compte.SectionProfilLocal(
+      catalogue: catalogue,
+      depot: compte.DepotProfilLocal(compte.StockageProfilFichier(dossier)),
+      uid: uid,
+      textes: compte.TextesEspace(_langue),
+    );
+  }
+
   /// Un libellé de module dans la langue choisie (clés accueil_mod_* des textes d'Al Ansâr).
   String _mod(String cle) => ansar.Textes(_langue)(cle);
 
@@ -353,9 +455,26 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
         builder: (_) => compte.EcranConnexion(gestionnaire: _compte, textes: compte.TextesCompte(_langue)),
       ));
 
-  Future<void> _ouvrirCompte(BuildContext contexte) => Navigator.of(contexte).push(MaterialPageRoute<void>(
-        builder: (_) => compte.EcranCompte(gestionnaire: _compte, textes: compte.TextesCompte(_langue)),
-      ));
+  Future<void> _ouvrirCompte(BuildContext contexte) async {
+    final nav = Navigator.of(contexte);
+    final uid = _compte.compte?.id;
+    Widget? profil;
+    if (uid != null) {
+      try {
+        profil = await _sectionProfil(uid);
+      } catch (e) {
+        debugPrint('Section profil indisponible ($e)');
+      }
+    }
+    if (!mounted) return;
+    await nav.push(MaterialPageRoute<void>(
+      builder: (_) => compte.EcranCompte(
+        gestionnaire: _compte,
+        textes: compte.TextesCompte(_langue),
+        sections: profil == null ? const <Widget>[] : <Widget>[profil],
+      ),
+    ));
+  }
 
   void _ouvrirCoran(BuildContext contexte) {
     Navigator.of(contexte).push(MaterialPageRoute<void>(
@@ -440,11 +559,15 @@ class _HayaatiExempleState extends State<HayaatiExemple> {
                   surConnexion: () => _ouvrirConnexion(contexte),
                   surCompte: () => _ouvrirCompte(contexte),
                   surPriere: () => _ouvrirPriere(contexte),
+                  publications: PublicationsAccueil(fiches: _publications, langue: _langue, surOuvrir: (id) => _ouvrirFicheDemandee(id)),
+                  surEspacePrive: () => _ouvrirEspacePrive(contexte),
+                  libelleEspacePrive: TextesH1b(_langue)('espace_tuile'),
                   raccourcis: [
                     _Tuile(icone: Icons.explore, titre: _mod('accueil_mod_alansar'), onTap: () => _ouvrirAlAnsar(contexte)),
                     _Tuile(icone: Icons.school, titre: _mod('accueil_mod_madrassa'), onTap: () => _ouvrirAlAnsar(contexte, ecranInitial: 'madrassa')),
                     _Tuile(icone: Icons.menu_book, titre: _mod('accueil_mod_coran'), onTap: () => _ouvrirCoran(contexte)),
                     _Tuile(icone: Icons.schedule, titre: _mod('accueil_mod_priere'), onTap: () => _ouvrirPriere(contexte)),
+                    _Tuile(icone: Icons.calendar_month, titre: TextesH1b(_langue)('cal_tuile'), onTap: () => _ouvrirCalendrier(contexte)),
                     _Tuile(icone: Icons.link, titre: _mod('accueil_mod_lien'), onTap: () => _collerLien(contexte)),
                   ],
                 ),
